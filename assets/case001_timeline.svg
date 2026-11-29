@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-labelledby="dv7ce822-t dv7ce822-d" font-family="Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="dv7ce822-t">Timeline of the August 2023 Mount Etna Eruption</title>
+<desc id="dv7ce822-d">Timeline: Timeline of the August 2023 Mount Etna Eruption. 5 events from 13 Aug 2023, 18:00 to 15 Aug 2023, 09:00: 13 Aug 2023, 18:00: Seismic tremors rise beneath Southeast Crater; 13 Aug 2023, 23:30: Lava fountains reach 400m above Mount Etna; 14 Aug 2023, 04:00: Volcanic ash blankets Catania streets &amp; roofs; 14 Aug 2023, 06:30: Catania Airport suspends all flights; 15 Aug 2023, 09:00: Runways cleared &amp; Wikipedia spike peaks.</desc>
+<rect width="640" height="160" fill="#ffffff" data-role="background"/>
+<!--Title--><g data-part="title" data-role="title"><title>Title</title>
+<text x="320" y="31.4" font-size="15" font-weight="500" fill="#000000" text-anchor="middle" data-role="title">Timeline of the August 2023 Mount Etna Eruption</text>
+</g>
+<!--Subtitle--><g data-part="subtitle" data-role="caption"><title>Subtitle</title>
+<text x="320" y="47.36" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="caption">August 13–15, 2023</text>
+</g>
+<g transform="translate(20 85.5)"><!--Time axis--><g data-part="x-axis" data-role="axis"><title>Time axis</title>
+<path d="M0 0L594 0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M600 0L593 2.75L593 -2.75Z" fill="#000000"/>
+</g><!--13 Aug 2023, 18:00: Seismic tremors rise beneath Southeast Crater--><circle cx="60" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="seismic-tremors-rise-beneath-southeast-crater" data-role="point"><title>13 Aug 2023, 18:00: Seismic tremors rise beneath Southeast Crater</title></circle><!--13 Aug 2023, 23:30: Lava fountains reach 400m above Mount Etna--><circle cx="180" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="lava-fountains-reach-400m-above-mount-etna" data-role="point"><title>13 Aug 2023, 23:30: Lava fountains reach 400m above Mount Etna</title></circle><!--14 Aug 2023, 04:00: Volcanic ash blankets Catania streets &amp; roofs--><circle cx="300" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="volcanic-ash-blankets-catania-streets-roofs" data-role="point"><title>14 Aug 2023, 04:00: Volcanic ash blankets Catania streets &amp; roofs</title></circle><!--14 Aug 2023, 06:30: Catania Airport suspends all flights--><circle cx="420" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="catania-airport-suspends-all-flights" data-role="point"><title>14 Aug 2023, 06:30: Catania Airport suspends all flights</title></circle><!--15 Aug 2023, 09:00: Runways cleared &amp; Wikipedia spike peaks--><circle cx="540" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="runways-cleared-wikipedia-spike-peaks" data-role="point"><title>15 Aug 2023, 09:00: Runways cleared &amp; Wikipedia spike peaks</title></circle><!--13 Aug 2023, 18:00: Seismic tremors rise beneath Southeast Crater--><g data-part="seismic-tremors-rise-beneath-southeast-crater" data-role="value"><title>13 Aug 2023, 18:00: Seismic tremors rise beneath Southeast Crater</title>
+<text x="60" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">13 Aug 2023, 18:00</text>
+</g><!--13 Aug 2023, 18:00: Seismic tremors rise beneath Southeast Crater--><g data-part="seismic-tremors-rise-beneath-southeast-crater" data-role="label"><title>13 Aug 2023, 18:00: Seismic tremors rise beneath Southeast Crater</title>
+<text x="60" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Seismic tremors</text>
+<text x="60" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">rise beneath</text>
+<text x="60" y="49.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Southeast Crater</text>
+</g><!--13 Aug 2023, 23:30: Lava fountains reach 400m above Mount Etna--><g data-part="lava-fountains-reach-400m-above-mount-etna" data-role="value"><title>13 Aug 2023, 23:30: Lava fountains reach 400m above Mount Etna</title>
+<text x="180" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">13 Aug 2023, 23:30</text>
+</g><!--13 Aug 2023, 23:30: Lava fountains reach 400m above Mount Etna--><g data-part="lava-fountains-reach-400m-above-mount-etna" data-role="label"><title>13 Aug 2023, 23:30: Lava fountains reach 400m above Mount Etna</title>
+<text x="180" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Lava fountains</text>
+<text x="180" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">reach 400m</text>
+<text x="180" y="49.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">above Mount Etna</text>
+</g><!--14 Aug 2023, 04:00: Volcanic ash blankets Catania streets &amp; roofs--><g data-part="volcanic-ash-blankets-catania-streets-roofs" data-role="value"><title>14 Aug 2023, 04:00: Volcanic ash blankets Catania streets &amp; roofs</title>
+<text x="300" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">14 Aug 2023, 04:00</text>
+</g><!--14 Aug 2023, 04:00: Volcanic ash blankets Catania streets &amp; roofs--><g data-part="volcanic-ash-blankets-catania-streets-roofs" data-role="label"><title>14 Aug 2023, 04:00: Volcanic ash blankets Catania streets &amp; roofs</title>
+<text x="300" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Volcanic ash</text>
+<text x="300" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">blankets Catania</text>
+<text x="300" y="49.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">streets &amp; roofs</text>
+</g><!--14 Aug 2023, 06:30: Catania Airport suspends all flights--><g data-part="catania-airport-suspends-all-flights" data-role="value"><title>14 Aug 2023, 06:30: Catania Airport suspends all flights</title>
+<text x="420" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">14 Aug 2023, 06:30</text>
+</g><!--14 Aug 2023, 06:30: Catania Airport suspends all flights--><g data-part="catania-airport-suspends-all-flights" data-role="label"><title>14 Aug 2023, 06:30: Catania Airport suspends all flights</title>
+<text x="420" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Catania Airport</text>
+<text x="420" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">suspends all flights</text>
+</g><!--15 Aug 2023, 09:00: Runways cleared &amp; Wikipedia spike peaks--><g data-part="runways-cleared-wikipedia-spike-peaks" data-role="value"><title>15 Aug 2023, 09:00: Runways cleared &amp; Wikipedia spike peaks</title>
+<text x="540" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">15 Aug 2023, 09:00</text>
+</g><!--15 Aug 2023, 09:00: Runways cleared &amp; Wikipedia spike peaks--><g data-part="runways-cleared-wikipedia-spike-peaks" data-role="label"><title>15 Aug 2023, 09:00: Runways cleared &amp; Wikipedia spike peaks</title>
+<text x="540" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Runways cleared</text>
+<text x="540" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">&amp; Wikipedia</text>
+<text x="540" y="49.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">spike peaks</text>
+</g></g>
+</svg>

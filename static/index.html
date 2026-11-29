@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data Detective — Zeitgeist X-Ray</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-left">
+      <div class="brand-seal" aria-hidden="true">DD</div>
+      <div>
+        <div class="brand-title">DATA DETECTIVE <span class="brand-sub">// ZEITGEIST X-RAY</span></div>
+        <div class="brand-meta">
+          <span class="badge badge-ch">CLICKHOUSE · 649.5B ROWS</span>
+          <span class="badge badge-es">F13 ESPRESSO · 4 SVG MODES</span>
+          <span class="badge badge-tv">TAVILY LIVE REPORTS</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="mode-nav" aria-label="Primary Mode">
+      <button class="nav-pill active" id="nav-cases" data-view="cases">Case Files <span class="count-tag">4 + ★</span></button>
+      <button class="nav-pill" id="nav-explore" data-view="explore">Free Explore</button>
+    </nav>
+
+    <div class="masthead-right">
+      <div class="play-toggle" role="group" aria-label="Investigation Mode">
+        <button class="toggle-btn active" id="btn-mode-mystery" data-play-mode="mystery" title="Playable Mystery Mode with server-side redacted clues & SQL">Mystery</button>
+        <button class="toggle-btn" id="btn-mode-explorer" data-play-mode="explorer" title="Instant unlocked walkthrough for judges">Explorer</button>
+      </div>
+
+      <div class="score-pill" id="score-pill" title="Career Score banked from solved cases, Rank, and Solve Streak">
+        <span class="score-rank" id="hdr-rank">Junior Sleuth</span>
+        <span class="score-sep">·</span>
+        <span class="score-val">Career Score: <strong id="hdr-score">0</strong> pts</span>
+        <span class="score-sep">·</span>
+        <span class="score-streak">Streak <strong id="hdr-streak">0</strong></span>
+      </div>
+
+      <button class="btn-reset-all" id="btn-reset-all" title="Reset all case progress, scores, and unlocks for a clean demo">
+        Reset Progress
+      </button>
+
+      <button class="sql-drawer-btn" id="btn-toggle-sql">
+        <span class="dot-live"></span> SQL &amp; Telemetry
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ================= VIEW 1: CASE FILES ================= -->
+    <section id="view-cases" class="cases-layout">
+      <!-- Left Dossier Rail -->
+      <aside class="dossier-rail" aria-label="Case Files">
+        <div class="rail-header">
+          <h2>ACTIVE CASE FILES</h2>
+          <span class="mono-muted" id="rail-solved-count">0 / 4 CLOSED</span>
+        </div>
+        <div id="case-list" class="case-list"></div>
+
+        <!-- Wildcard Anomaly 5th Slot -->
+        <div class="daily-slot-wrap">
+          <button class="case-folder daily-folder" id="btn-daily-case">
+            <div class="folder-top">
+              <span class="folder-num">★ WILDCARD</span>
+              <span class="daily-pill" id="wildcard-badge">AUTO-DISCOVERED</span>
+            </div>
+            <div class="folder-title">★ Wildcard Anomaly</div>
+            <div class="folder-meta">Non-curated spike from 649.5B ClickHouse rows + live Tavily &amp; Espresso</div>
+          </button>
+        </div>
+
+        <div class="rail-footnote">
+          <div class="footnote-title">STRATEGIC PROGRESSION</div>
+          <p>Start with the free <strong>Attention Curve</strong>, then unlock <strong>Language Mix</strong> (−60), <strong>Geo Map</strong> (−100), <strong>Timeline</strong> (−125), or <strong>X-Ray</strong> (−125). Click <strong>[REDACTED]</strong> bars right inside SVGs to peel back real <code>&lt;text&gt;</code> clues.</p>
+        </div>
+      </aside>
+
+      <!-- Center Hero: Interactive Evidence Canvas -->
+      <section class="evidence-column">
+        <div class="case-banner">
+          <div class="case-banner-top">
+            <div>
+              <div class="case-eyebrow">
+                <span class="stamp-tag" id="case-number-tag">CASE 001</span>
+                <span class="mono-muted" id="case-codename">CASE FILE</span>
+                <span class="mono-muted" id="case-meta-hint"></span>
+              </div>
+              <h1 class="case-title" id="case-title">Loading Dossier...</h1>
+            </div>
+            <div class="spike-stamp" id="spike-stamp">
+              <div class="spike-stamp-label">CLICKHOUSE SPIKE</div>
+              <div class="spike-stamp-val" id="spike-multiplier">+0%</div>
+              <div class="spike-stamp-date" id="spike-date-label">----</div>
+            </div>
+          </div>
+          <div class="red-string-divider" aria-hidden="true"></div>
+          <div class="evidence-tabs" id="evidence-tabs" role="tablist"></div>
+        </div>
+
+        <!-- Signature Embedded SVG Controls Toolbar -->
+        <div class="svg-toolbar" id="svg-toolbar">
+          <div class="toolbar-group">
+            <button class="tool-btn" id="btn-quiz-toggle" title="Redact all <text> labels inside this SVG so clicking reveals them one by one">
+              <span class="tool-icon">■</span> <span id="quiz-toggle-label">Quiz / Redact &lt;text&gt;</span>
+            </button>
+            <button class="tool-btn tool-btn-subtle" id="btn-reveal-all" title="Reveal all redacted labels on the current visual">
+              Reveal All
+            </button>
+            <span class="clue-counter-pill" id="clue-counter-pill">0 / 0 &lt;text&gt; labels</span>
+          </div>
+
+          <div class="toolbar-group xray-group" id="xray-controls">
+            <label class="xray-label" for="xray-slider">X-Ray</label>
+            <button type="button" class="mini-preset" data-xray="0">Photo</button>
+            <input type="range" id="xray-slider" min="0" max="100" value="55" />
+            <span class="xray-pct-badge" id="xray-pct-readout">55%</span>
+            <button type="button" class="mini-preset" data-xray="100">SVG</button>
+            <label class="crisp-labels-wrap" title="Fade vector shapes while keeping <text> callouts 100% readable over the photo">
+              <input type="checkbox" id="chk-crisp-labels" checked />
+              <span>Crisp Labels</span>
+            </label>
+          </div>
+
+          <div class="toolbar-group lang-group hidden" id="lang-controls">
+            <label class="xray-label" for="lang-select">55-Lang</label>
+            <select id="lang-select" class="lang-select"></select>
+          </div>
+        </div>
+
+        <!-- Interactive Embedded SVG + Aligned PNG Canvas -->
+        <div class="canvas-card">
+          <div class="canvas-meta-bar">
+            <span id="asset-title-bar" class="asset-title-text">Evidence Plate</span>
+            <div class="asset-badges">
+              <span class="source-pill" id="asset-source-pill">SVG</span>
+              <span class="source-pill source-pill-muted" id="asset-kind-pill">CHART</span>
+            </div>
+          </div>
+
+          <div class="svg-stage" id="svg-stage">
+            <div class="stage-loading hidden" id="stage-loading">
+              <div class="spinner"></div>
+              <div class="loading-title" id="stage-loading-text">Rendering Espresso vector plate...</div>
+              <div class="loading-sub" id="stage-loading-sub"></div>
+            </div>
+
+            <!-- Locked Evidence Gate (Mystery Strategic Progression) -->
+            <div class="plate-locked-gate hidden" id="plate-locked-gate">
+              <div class="classified-stamp">SEALED EVIDENCE PLATE</div>
+              <h3 id="locked-plate-title">Geo Map</h3>
+              <p id="locked-plate-desc">Unlocking this plate narrows down the suspects and deducts points from your case bounty.</p>
+              <div class="gate-actions">
+                <button type="button" class="btn-primary" id="btn-unlock-plate">Unlock Plate (−100 pts)</button>
+                <button type="button" class="btn-outline" id="btn-gate-explorer">Switch to Explorer (Free)</button>
+              </div>
+            </div>
+
+            <div class="xray-stack" id="xray-stack">
+              <img id="xray-photo" class="xray-photo hidden" alt="Pixel-aligned Espresso photo layer" />
+              <div id="svg-mount" class="svg-mount"></div>
+            </div>
+          </div>
+
+          <!-- Revealed <text> Evidence Strip -->
+          <div class="clues-tray">
+            <div class="clues-tray-header">
+              <span>EXTRACTED SVG <code>&lt;text&gt;</code> CLUES</span>
+              <span class="mono-muted" id="clues-tray-hint">Click any [REDACTED] bar inside the graphic above</span>
+            </div>
+            <div class="clues-chips" id="clues-chips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Deduction Console + Tavily Field Report + ClickHouse Pulse -->
+      <aside class="intel-column">
+        <section class="panel-card" id="deduction-card">
+          <div class="panel-header">
+            <h3>CASE BRIEFING &amp; DEDUCTION</h3>
+            <span class="potential-score" id="potential-score-badge">Case Bounty: 1,000 / 1,000 pts</span>
+          </div>
+          <div class="score-breakdown" id="score-breakdown"></div>
+          <p class="briefing-text" id="case-briefing"></p>
+
+          <div id="mystery-controls">
+            <div class="choices-label">SELECT SUSPECT HYPOTHESIS</div>
+            <div class="choices-list" id="choices-list"></div>
+
+            <form id="guess-form" class="guess-form">
+              <input
+                type="text"
+                id="guess-input"
+                class="guess-input"
+                placeholder="Or type Wikipedia subject (fuzzy match)..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-primary">Submit</button>
+            </form>
+            <div id="guess-feedback" class="guess-feedback hidden"></div>
+          </div>
+
+          <div id="solved-banner" class="solved-banner hidden">
+            <div class="solved-stamp">CASE CLOSED</div>
+            <div class="solved-subject" id="solved-subject"></div>
+            <p class="solved-explanation" id="solved-explanation"></p>
+            <button class="btn-outline" id="btn-reset-case">Re-Open Mystery (Replay &amp; Reshuffle)</button>
+          </div>
+        </section>
+
+        <section class="panel-card" id="tavily-card">
+          <div class="panel-header">
+            <h3>TAVILY FIELD REPORT</h3>
+            <span class="mono-muted" id="tavily-status-tag">WHY IT SPIKED</span>
+          </div>
+          <div id="tavily-body"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>CLICKHOUSE SPIKE TELEMETRY</h3>
+            <button class="link-btn" id="btn-open-sql-inline">Inspect SQL →</button>
+          </div>
+          <div class="telemetry-unit-note" id="telemetry-unit-note">Unit: en.wikipedia daily views</div>
+          <div class="telemetry-grid" id="telemetry-grid"></div>
+          <div class="mini-sparkline" id="mini-sparkline"></div>
+          <div class="lang-bars-section" id="lang-bars-section">
+            <div class="telemetry-unit-note" id="lang-unit-note">3-day peak window across Wikipedia editions</div>
+            <div class="lang-bars" id="lang-bars"></div>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <!-- ================= VIEW 2: FREE EXPLORE RABBIT HOLE ================= -->
+    <section id="view-explore" class="explore-layout hidden">
+      <div class="explore-hero panel-card">
+        <div class="explore-hero-header">
+          <div>
+            <span class="stamp-tag">LIVE RABBIT HOLE</span>
+            <h2>Investigate Any Wikipedia Topic Across 649.5B Rows</h2>
+            <p class="explore-sub">
+              ClickHouse scans <code>wiki.wikistat</code> for the biggest spike of the year → Tavily explains why it surged → F13 Espresso builds an interactive Attention Curve and a 55-language X-Ray visual on the fly.
+            </p>
+          </div>
+        </div>
+
+        <form id="explore-form" class="explore-form">
+          <div class="field-group field-topic">
+            <label for="exp-topic">Wikipedia Topic</label>
+            <input type="text" id="exp-topic" value="Mount_Fuji" placeholder="e.g. Mount_Fuji, Eiffel_Tower, DNA, Heart, Volcano..." required />
+          </div>
+          <div class="field-group field-year">
+            <label for="exp-year">Year</label>
+            <select id="exp-year">
+              <option value="2025">2025</option>
+              <option value="2024" selected>2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="2021">2021</option>
+              <option value="2020">2020</option>
+              <option value="2019">2019</option>
+            </select>
+          </div>
+          <div class="field-group field-lang">
+            <label for="exp-lang">X-Ray Language</label>
+            <select id="exp-lang"></select>
+          </div>
+          <button type="submit" class="btn-primary btn-launch" id="btn-launch-explore">Launch Investigation</button>
+        </form>
+
+        <div class="preset-chips">
+          <span class="mono-muted">TRY:</span>
+          <button type="button" class="chip-btn" data-topic="Mount_Fuji" data-year="2024">Mount Fuji (2024)</button>
+          <button type="button" class="chip-btn" data-topic="Eiffel_Tower" data-year="2024">Eiffel Tower (2024)</button>
+          <button type="button" class="chip-btn" data-topic="DNA" data-year="2023">DNA (2023)</button>
+          <button type="button" class="chip-btn" data-topic="Heart" data-year="2024">Heart (2024)</button>
+          <button type="button" class="chip-btn" data-topic="Berlin_Wall" data-year="2024">Berlin Wall (2024)</button>
+          <button type="button" class="chip-btn" data-topic="Volcano" data-year="2023">Volcano (2023)</button>
+        </div>
+
+        <div class="pipeline-steps hidden" id="explore-pipeline">
+          <div class="pipe-step active" id="pipe-1">1. Scanning 649.5B ClickHouse rows…</div>
+          <div class="pipe-step" id="pipe-2">2. Fetching Tavily field report…</div>
+          <div class="pipe-step" id="pipe-3">3. Generating Espresso Chart + X-Ray SVG…</div>
+        </div>
+      </div>
+
+      <div id="explore-error" class="guess-feedback feedback-error hidden"></div>
+
+      <div id="explore-results" class="explore-results hidden">
+        <div class="explore-main">
+          <div class="case-banner">
+            <div class="case-banner-top">
+              <div>
+                <div class="case-eyebrow">
+                  <span class="stamp-tag">LIVE DOSSIER</span>
+                  <span class="mono-muted" id="exp-wiki-badge">wiki.wikistat</span>
+                </div>
+                <h2 class="case-title" id="exp-result-title">Topic</h2>
+              </div>
+              <div class="spike-stamp">
+                <div class="spike-stamp-label">DETECTED SPIKE</div>
+                <div class="spike-stamp-val" id="exp-spike-mult">0x</div>
+                <div class="spike-stamp-date" id="exp-peak-day">----</div>
+              </div>
+            </div>
+            <div class="red-string-divider"></div>
+            <div class="evidence-tabs" id="exp-tabs"></div>
+          </div>
+
+          <div class="svg-toolbar">
+            <div class="toolbar-group">
+              <button class="tool-btn" id="exp-quiz-toggle">■ Quiz / Redact &lt;text&gt;</button>
+              <button class="tool-btn tool-btn-subtle" id="exp-reveal-all">Reveal All</button>
+              <span class="clue-counter-pill" id="exp-clue-count">0 / 0 labels</span>
+            </div>
+            <div class="toolbar-group xray-group" id="exp-xray-controls">
+              <label class="xray-label" for="exp-xray-slider">X-Ray</label>
+              <input type="range" id="exp-xray-slider" min="0" max="100" value="55" />
+              <span class="xray-pct-badge" id="exp-xray-pct-readout">55%</span>
+              <label class="crisp-labels-wrap">
+                <input type="checkbox" id="exp-crisp-labels" checked />
+                <span>Crisp Labels</span>
+              </label>
+            </div>
+            <div class="toolbar-group lang-group hidden" id="exp-lang-controls">
+              <label class="xray-label" for="exp-relabel-select">Re-label (55 langs)</label>
+              <select id="exp-relabel-select" class="lang-select"></select>
+            </div>
+          </div>
+
+          <div class="canvas-card">
+            <div class="canvas-meta-bar">
+              <span id="exp-asset-title" class="asset-title-text">Visual Plate</span>
+              <span class="source-pill" id="exp-asset-source">SVG</span>
+            </div>
+            <div class="svg-stage" id="exp-svg-stage">
+              <div class="stage-loading hidden" id="exp-stage-loading">
+                <div class="spinner"></div>
+                <div>Re-labelling Espresso X-Ray SVG...</div>
+              </div>
+              <div class="xray-stack" id="exp-xray-stack">
+                <img id="exp-xray-photo" class="xray-photo hidden" alt="Aligned Espresso photo" />
+                <div id="exp-svg-mount" class="svg-mount"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="explore-side">
+          <section class="panel-card">
+            <div class="panel-header">
+              <h3>TAVILY SPIKE REPORT</h3>
+              <span class="mono-muted">LIVE WEB</span>
+            </div>
+            <div id="exp-tavily-body"></div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-header">
+              <h3>CLICKHOUSE METRICS</h3>
+              <button class="link-btn" id="btn-exp-sql">View SQL →</button>
+            </div>
+            <div class="telemetry-grid" id="exp-telemetry-grid"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= CLICKHOUSE SQL & TELEMETRY DRAWER ================= -->
+  <aside id="sql-drawer" class="sql-drawer hidden" aria-label="ClickHouse Live Telemetry and SQL Inspector">
+    <div class="sql-drawer-header">
+      <div class="sql-drawer-title">
+        <span class="dot-live"></span>
+        <strong>CLICKHOUSE LIVE TELEMETRY &amp; SQL INSPECTOR</strong>
+        <span class="badge badge-ch-dark">wiki.wikistat · 649.5B rows</span>
+      </div>
+      <div class="sql-drawer-stats" id="drawer-cache-stats"></div>
+      <button class="btn-close-drawer" id="btn-close-sql" aria-label="Close SQL Drawer">✕</button>
+    </div>
+    <div class="sql-drawer-body">
+      <div class="sql-block">
+        <div class="sql-block-head">
+          <span>PRIMARY DAILY SPIKE QUERY (en.wikipedia)</span>
+          <span class="mono-accent" id="sql-daily-meta">—</span>
+        </div>
+        <pre id="sql-daily-code" class="sql-code"></pre>
+      </div>
+      <div class="sql-block">
+        <div class="sql-block-head">
+          <span>3-DAY PEAK CROSS-LANGUAGE QUERY</span>
+          <span class="mono-accent" id="sql-lang-meta">—</span>
+        </div>
+        <pre id="sql-lang-code" class="sql-code"></pre>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

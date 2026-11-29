@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="dvf9f1ec-t dvf9f1ec-d" font-family="Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="dvf9f1ec-t">en.wikipedia Daily Views — Wildcard Anomaly (2024-05)</title>
+<desc id="dvf9f1ec-d">Line chart: en.wikipedia Daily Views — Wildcard Anomaly (2024-05). 13 categories, 04-29 to 05-23. Highest 05-11 at 347,633; lowest 05-08 at 2,882. Daily views rose from 3,122 in 04-29 to 4,288 in 05-23. Note on 05-11: 2024-05-11: 347,633 views.</desc>
+<rect width="640" height="400" fill="#ffffff" data-role="background"/>
+<!--Title--><g data-part="title" data-role="title"><title>Title</title>
+<text x="320" y="31.4" font-size="15" font-weight="500" fill="#000000" text-anchor="middle" data-role="title">en.wikipedia Daily Views — Wildcard Anomaly (2024-05)</text>
+</g>
+<!--Subtitle--><g data-part="subtitle" data-role="caption"><title>Subtitle</title>
+<text x="320" y="47.36" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="caption">Daily view count, 2024-04-29 to 2024-05-23</text>
+</g>
+<!--Y axis: Daily views--><g data-part="y-axis" data-role="axis-title"><title>Y axis: Daily views</title>
+<text x="20" y="72.36" font-size="11" fill="#000000" data-role="axis-title">Daily views</text>
+</g>
+<!--Gridlines--><g data-part="gridlines" data-role="grid"><title>Gridlines</title>
+<line x1="54.5" y1="291.23" x2="620" y2="291.23" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+<line x1="54.5" y1="222.82" x2="620" y2="222.82" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+<line x1="54.5" y1="154.41" x2="620" y2="154.41" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+<line x1="54.5" y1="86" x2="620" y2="86" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+</g>
+<!--X axis--><g data-part="x-axis" data-role="axis"><title>X axis</title>
+<line x1="54.5" y1="359.64" x2="620" y2="359.64" stroke="#000000" stroke-width="1"/>
+</g>
+<!--Y axis: Daily views--><g data-part="y-axis" data-role="axis"><title>Y axis: Daily views</title>
+<line x1="54.5" y1="86" x2="54.5" y2="359.64" stroke="#000000" stroke-width="1"/>
+<line x1="50.5" y1="359.64" x2="54.5" y2="359.64" stroke="#000000" stroke-width="1"/>
+<text x="46.5" y="363.61" font-size="11" fill="#000000" text-anchor="end" data-role="tick">0</text>
+<line x1="50.5" y1="291.23" x2="54.5" y2="291.23" stroke="#000000" stroke-width="1"/>
+<text x="46.5" y="295.2" font-size="11" fill="#000000" text-anchor="end" data-role="tick">100k</text>
+<line x1="50.5" y1="222.82" x2="54.5" y2="222.82" stroke="#000000" stroke-width="1"/>
+<text x="46.5" y="226.79" font-size="11" fill="#000000" text-anchor="end" data-role="tick">200k</text>
+<line x1="50.5" y1="154.41" x2="54.5" y2="154.41" stroke="#000000" stroke-width="1"/>
+<text x="46.5" y="158.38" font-size="11" fill="#000000" text-anchor="end" data-role="tick">300k</text>
+<line x1="50.5" y1="86" x2="54.5" y2="86" stroke="#000000" stroke-width="1"/>
+<text x="46.5" y="89.97" font-size="11" fill="#000000" text-anchor="end" data-role="tick">400k</text>
+</g>
+<!--Daily views--><g data-part="series-daily-views" data-role="series"><title>Daily views</title>
+<path d="M60.5 357.5L106.62 357.42L152.75 357.51L198.87 357.1L245 357.67L291.12 338.11L337.25 121.82L383.37 240.32L429.5 340.9L475.62 351.18L521.75 354.27L567.87 355.96L614 356.71" fill="none" stroke="#ffcf22" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M60.5 357.5L106.62 357.42L152.75 357.51L198.87 357.1L245 357.67L291.12 338.11L337.25 121.82L383.37 240.32L429.5 340.9L475.62 351.18L521.75 354.27L567.87 355.96L614 356.71" fill="none" stroke="#000000" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="614" cy="356.71" r="3.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="05-23" data-role="point"/>
+</g>
+<!--04-29
+3,122--><rect x="54.5" y="86" width="29.06" height="273.64" fill="transparent" data-part="04-29"><title>04-29
+3,122</title></rect>
+<!--05-01
+3,250--><rect x="83.56" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-01"><title>05-01
+3,250</title></rect>
+<!--05-03
+3,112--><rect x="129.69" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-03"><title>05-03
+3,112</title></rect>
+<!--05-06
+3,714--><rect x="175.81" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-06"><title>05-06
+3,714</title></rect>
+<!--05-08
+2,882--><rect x="221.94" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-08"><title>05-08
+2,882</title></rect>
+<!--05-10
+31,470--><rect x="268.06" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-10"><title>05-10
+31,470</title></rect>
+<!--05-11
+347,633--><rect x="314.19" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-11"><title>05-11
+347,633</title></rect>
+<!--05-12
+174,417--><rect x="360.31" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-12"><title>05-12
+174,417</title></rect>
+<!--05-14
+27,391--><rect x="406.44" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-14"><title>05-14
+27,391</title></rect>
+<!--05-16
+12,369--><rect x="452.56" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-16"><title>05-16
+12,369</title></rect>
+<!--05-19
+7,855--><rect x="498.69" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-19"><title>05-19
+7,855</title></rect>
+<!--05-21
+5,384--><rect x="544.81" y="86" width="46.13" height="273.64" fill="transparent" data-part="05-21"><title>05-21
+5,384</title></rect>
+<!--05-23
+4,288--><rect x="590.94" y="86" width="29.06" height="273.64" fill="transparent" data-part="05-23"><title>05-23
+4,288</title></rect>
+<!--X axis--><g data-part="x-axis" data-role="axis"><title>X axis</title>
+<line x1="60.5" y1="359.64" x2="60.5" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="152.75" y1="359.64" x2="152.75" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="245" y1="359.64" x2="245" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="337.25" y1="359.64" x2="337.25" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="429.5" y1="359.64" x2="429.5" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="521.75" y1="359.64" x2="521.75" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="614" y1="359.64" x2="614" y2="363.64" stroke="#000000" stroke-width="1"/>
+</g>
+<!--X axis--><g data-part="x-axis" data-role="tick"><title>X axis</title>
+<text x="60.5" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">04-29</text>
+<text x="152.75" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">05-03</text>
+<text x="245" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">05-08</text>
+<text x="337.25" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">05-11</text>
+<text x="429.5" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">05-14</text>
+<text x="521.75" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">05-19</text>
+<text x="620" y="376" font-size="11" fill="#000000" text-anchor="end" data-role="tick">05-23</text>
+</g>
+<!--Note: 2024-05-11: 347,633 views--><g data-part="note-1" data-role="label"><title>Note: 2024-05-11: 347,633 views</title>
+<line x1="346.45" y1="112.62" x2="339.37" y2="119.7" stroke="#000000" stroke-width="0.75" data-role="leader"/>
+<text x="348.45" y="107.98" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">2024-05-11: 347,633 views</text>
+</g>
+</svg>

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="dvfdcb1d-t dvfdcb1d-d" font-family="Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="dvfdcb1d-t">en.wikipedia Daily Views — Case 003 (Summer 2024)</title>
+<desc id="dvfdcb1d-d">Line chart: en.wikipedia Daily Views — Case 003 (Summer 2024). 13 categories, 10/06 to 19/07. Highest 16/06 at 21,614; lowest 19/07 at 1,396. Daily views fell from 1,812 in 10/06 to 1,396 in 19/07. Note on 16/06: 16 June: 21,614 views.</desc>
+<rect width="640" height="400" fill="#ffffff" data-role="background"/>
+<!--Title--><g data-part="title" data-role="title"><title>Title</title>
+<text x="320" y="31.4" font-size="15" font-weight="500" fill="#000000" text-anchor="middle" data-role="title">en.wikipedia Daily Views — Case 003 (Summer 2024)</text>
+</g>
+<!--Subtitle--><g data-part="subtitle" data-role="caption"><title>Subtitle</title>
+<text x="320" y="47.36" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="caption">Daily view count, 10 June–19 July 2024</text>
+</g>
+<!--Y axis: Daily views--><g data-part="y-axis" data-role="axis-title"><title>Y axis: Daily views</title>
+<text x="20" y="72.36" font-size="11" fill="#000000" data-role="axis-title">Daily views</text>
+</g>
+<!--Gridlines--><g data-part="gridlines" data-role="grid"><title>Gridlines</title>
+<line x1="47.52" y1="304.91" x2="620" y2="304.91" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+<line x1="47.52" y1="250.18" x2="620" y2="250.18" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+<line x1="47.52" y1="195.46" x2="620" y2="195.46" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+<line x1="47.52" y1="140.73" x2="620" y2="140.73" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+<line x1="47.52" y1="86" x2="620" y2="86" stroke="#9a9a9a" stroke-width="0.75" stroke-dasharray="0.1 3.5" stroke-linecap="round"/>
+</g>
+<!--X axis--><g data-part="x-axis" data-role="axis"><title>X axis</title>
+<line x1="47.52" y1="359.64" x2="620" y2="359.64" stroke="#000000" stroke-width="1"/>
+</g>
+<!--Y axis: Daily views--><g data-part="y-axis" data-role="axis"><title>Y axis: Daily views</title>
+<line x1="47.52" y1="86" x2="47.52" y2="359.64" stroke="#000000" stroke-width="1"/>
+<line x1="43.52" y1="359.64" x2="47.52" y2="359.64" stroke="#000000" stroke-width="1"/>
+<text x="39.52" y="363.61" font-size="11" fill="#000000" text-anchor="end" data-role="tick">0</text>
+<line x1="43.52" y1="304.91" x2="47.52" y2="304.91" stroke="#000000" stroke-width="1"/>
+<text x="39.52" y="308.88" font-size="11" fill="#000000" text-anchor="end" data-role="tick">5k</text>
+<line x1="43.52" y1="250.18" x2="47.52" y2="250.18" stroke="#000000" stroke-width="1"/>
+<text x="39.52" y="254.15" font-size="11" fill="#000000" text-anchor="end" data-role="tick">10k</text>
+<line x1="43.52" y1="195.46" x2="47.52" y2="195.46" stroke="#000000" stroke-width="1"/>
+<text x="39.52" y="199.42" font-size="11" fill="#000000" text-anchor="end" data-role="tick">15k</text>
+<line x1="43.52" y1="140.73" x2="47.52" y2="140.73" stroke="#000000" stroke-width="1"/>
+<text x="39.52" y="144.69" font-size="11" fill="#000000" text-anchor="end" data-role="tick">20k</text>
+<line x1="43.52" y1="86" x2="47.52" y2="86" stroke="#000000" stroke-width="1"/>
+<text x="39.52" y="89.97" font-size="11" fill="#000000" text-anchor="end" data-role="tick">25k</text>
+</g>
+<!--Daily views--><g data-part="series-daily-views" data-role="series"><title>Daily views</title>
+<path d="M53.52 339.81L100.23 314.88L146.94 123.06L193.64 287.81L240.35 304.16L287.06 322.69L333.76 342.26L380.47 329.52L427.18 330.19L473.88 341.89L520.59 331.62L567.29 335.98L614 344.36" fill="none" stroke="#ffcf22" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M53.52 339.81L100.23 314.88L146.94 123.06L193.64 287.81L240.35 304.16L287.06 322.69L333.76 342.26L380.47 329.52L427.18 330.19L473.88 341.89L520.59 331.62L567.29 335.98L614 344.36" fill="none" stroke="#000000" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="614" cy="344.36" r="3.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="19-07" data-role="point"/>
+</g>
+<!--10/06
+1,812--><rect x="47.52" y="86" width="29.35" height="273.64" fill="transparent" data-part="10-06"><title>10/06
+1,812</title></rect>
+<!--14/06
+4,089--><rect x="76.88" y="86" width="46.71" height="273.64" fill="transparent" data-part="14-06"><title>14/06
+4,089</title></rect>
+<!--16/06
+21,614--><rect x="123.58" y="86" width="46.71" height="273.64" fill="transparent" data-part="16-06"><title>16/06
+21,614</title></rect>
+<!--17/06
+6,562--><rect x="170.29" y="86" width="46.71" height="273.64" fill="transparent" data-part="17-06"><title>17/06
+6,562</title></rect>
+<!--21/06
+5,069--><rect x="217" y="86" width="46.71" height="273.64" fill="transparent" data-part="21-06"><title>21/06
+5,069</title></rect>
+<!--24/06
+3,376--><rect x="263.7" y="86" width="46.71" height="273.64" fill="transparent" data-part="24-06"><title>24/06
+3,376</title></rect>
+<!--28/06
+1,588--><rect x="310.41" y="86" width="46.71" height="273.64" fill="transparent" data-part="28-06"><title>28/06
+1,588</title></rect>
+<!--01/07
+2,752--><rect x="357.12" y="86" width="46.71" height="273.64" fill="transparent" data-part="01-07"><title>01/07
+2,752</title></rect>
+<!--05/07
+2,691--><rect x="403.82" y="86" width="46.71" height="273.64" fill="transparent" data-part="05-07"><title>05/07
+2,691</title></rect>
+<!--08/07
+1,622--><rect x="450.53" y="86" width="46.71" height="273.64" fill="transparent" data-part="08-07"><title>08/07
+1,622</title></rect>
+<!--12/07
+2,560--><rect x="497.23" y="86" width="46.71" height="273.64" fill="transparent" data-part="12-07"><title>12/07
+2,560</title></rect>
+<!--15/07
+2,162--><rect x="543.94" y="86" width="46.71" height="273.64" fill="transparent" data-part="15-07"><title>15/07
+2,162</title></rect>
+<!--19/07
+1,396--><rect x="590.65" y="86" width="29.35" height="273.64" fill="transparent" data-part="19-07"><title>19/07
+1,396</title></rect>
+<!--X axis--><g data-part="x-axis" data-role="axis"><title>X axis</title>
+<line x1="53.52" y1="359.64" x2="53.52" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="146.94" y1="359.64" x2="146.94" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="240.35" y1="359.64" x2="240.35" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="333.76" y1="359.64" x2="333.76" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="427.18" y1="359.64" x2="427.18" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="520.59" y1="359.64" x2="520.59" y2="363.64" stroke="#000000" stroke-width="1"/>
+<line x1="614" y1="359.64" x2="614" y2="363.64" stroke="#000000" stroke-width="1"/>
+</g>
+<!--X axis--><g data-part="x-axis" data-role="tick"><title>X axis</title>
+<text x="53.52" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">10/06</text>
+<text x="146.94" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">16/06</text>
+<text x="240.35" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">21/06</text>
+<text x="333.76" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">28/06</text>
+<text x="427.18" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">05/07</text>
+<text x="520.59" y="376" font-size="11" fill="#000000" text-anchor="middle" data-role="tick">12/07</text>
+<text x="620" y="376" font-size="11" fill="#000000" text-anchor="end" data-role="tick">19/07</text>
+</g>
+<!--Note: 16 June: 21,614 views--><g data-part="note-1" data-role="label"><title>Note: 16 June: 21,614 views</title>
+<line x1="156.14" y1="113.86" x2="149.06" y2="120.94" stroke="#000000" stroke-width="0.75" data-role="leader"/>
+<text x="158.14" y="109.22" font-size="11" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke" data-role="label">16 June: 21,614 views</text>
+</g>
+</svg>

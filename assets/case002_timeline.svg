@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-labelledby="dvd27275-t dvd27275-d" font-family="Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<title id="dvd27275-t">Timeline of the April 8, 2024 Eclipse Path</title>
+<desc id="dvd27275-d">Timeline: Timeline of the April 8, 2024 Eclipse Path. 5 events from 18:07 UTC to 19:46 UTC: 18:07 UTC: Totality hits Mazatlán, Mexico; 18:40 UTC: Umbra crosses Dallas &amp; central Texas; 19:18 UTC: Niagara Falls &amp; Lake Erie go dark; 19:26 UTC: Montreal experiences midday totality; 19:46 UTC: Shadow exits Atlantic coast at Newfoundland.</desc>
+<rect width="640" height="160" fill="#ffffff" data-role="background"/>
+<!--Title--><g data-part="title" data-role="title"><title>Title</title>
+<text x="320" y="31.4" font-size="15" font-weight="500" fill="#000000" text-anchor="middle" data-role="title">Timeline of the April 8, 2024 Eclipse Path</text>
+</g>
+<!--Subtitle--><g data-part="subtitle" data-role="caption"><title>Subtitle</title>
+<text x="320" y="47.36" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="caption">Milestones along the path of totality, 18:07–19:46 UTC</text>
+</g>
+<g transform="translate(20 84.5)"><!--Time axis--><g data-part="x-axis" data-role="axis"><title>Time axis</title>
+<path d="M0 0L594 0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M600 0L593 2.75L593 -2.75Z" fill="#000000"/>
+</g><!--18:07 UTC: Totality hits Mazatlán, Mexico. 4m 20s--><circle cx="60" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="totality-hits-mazatlan-mexico" data-role="point"><title>18:07 UTC: Totality hits Mazatlán, Mexico. 4m 20s</title></circle><!--18:40 UTC: Umbra crosses Dallas &amp; central Texas--><circle cx="180" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="umbra-crosses-dallas-central-texas" data-role="point"><title>18:40 UTC: Umbra crosses Dallas &amp; central Texas</title></circle><!--19:18 UTC: Niagara Falls &amp; Lake Erie go dark--><circle cx="300" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="niagara-falls-lake-erie-go-dark" data-role="point"><title>19:18 UTC: Niagara Falls &amp; Lake Erie go dark</title></circle><!--19:26 UTC: Montreal experiences midday totality--><circle cx="420" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="montreal-experiences-midday-totality" data-role="point"><title>19:26 UTC: Montreal experiences midday totality</title></circle><!--19:46 UTC: Shadow exits Atlantic coast at Newfoundland--><circle cx="540" cy="0" r="4.5" fill="#ffcf22" stroke="#000000" stroke-width="1" data-part="shadow-exits-atlantic-coast-at-newfoundland" data-role="point"><title>19:46 UTC: Shadow exits Atlantic coast at Newfoundland</title></circle><!--18:07 UTC: Totality hits Mazatlán, Mexico. 4m 20s--><g data-part="totality-hits-mazatlan-mexico" data-role="value"><title>18:07 UTC: Totality hits Mazatlán, Mexico. 4m 20s</title>
+<text x="60" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">18:07 UTC</text>
+</g><!--18:07 UTC: Totality hits Mazatlán, Mexico. 4m 20s--><g data-part="totality-hits-mazatlan-mexico"><title>18:07 UTC: Totality hits Mazatlán, Mexico. 4m 20s</title>
+<text x="60" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Totality hits</text>
+<text x="60" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Mazatlán, Mexico</text>
+<text x="60" y="51.97" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="caption">4m 20s</text>
+</g><!--18:40 UTC: Umbra crosses Dallas &amp; central Texas--><g data-part="umbra-crosses-dallas-central-texas" data-role="value"><title>18:40 UTC: Umbra crosses Dallas &amp; central Texas</title>
+<text x="180" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">18:40 UTC</text>
+</g><!--18:40 UTC: Umbra crosses Dallas &amp; central Texas--><g data-part="umbra-crosses-dallas-central-texas" data-role="label"><title>18:40 UTC: Umbra crosses Dallas &amp; central Texas</title>
+<text x="180" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Umbra crosses</text>
+<text x="180" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Dallas &amp;</text>
+<text x="180" y="49.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">central Texas</text>
+</g><!--19:18 UTC: Niagara Falls &amp; Lake Erie go dark--><g data-part="niagara-falls-lake-erie-go-dark" data-role="value"><title>19:18 UTC: Niagara Falls &amp; Lake Erie go dark</title>
+<text x="300" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">19:18 UTC</text>
+</g><!--19:18 UTC: Niagara Falls &amp; Lake Erie go dark--><g data-part="niagara-falls-lake-erie-go-dark" data-role="label"><title>19:18 UTC: Niagara Falls &amp; Lake Erie go dark</title>
+<text x="300" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Niagara Falls &amp;</text>
+<text x="300" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Lake Erie go dark</text>
+</g><!--19:26 UTC: Montreal experiences midday totality--><g data-part="montreal-experiences-midday-totality" data-role="value"><title>19:26 UTC: Montreal experiences midday totality</title>
+<text x="420" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">19:26 UTC</text>
+</g><!--19:26 UTC: Montreal experiences midday totality--><g data-part="montreal-experiences-midday-totality" data-role="label"><title>19:26 UTC: Montreal experiences midday totality</title>
+<text x="420" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Montreal</text>
+<text x="420" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">experiences</text>
+<text x="420" y="49.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">midday totality</text>
+</g><!--19:46 UTC: Shadow exits Atlantic coast at Newfoundland--><g data-part="shadow-exits-atlantic-coast-at-newfoundland" data-role="value"><title>19:46 UTC: Shadow exits Atlantic coast at Newfoundland</title>
+<text x="540" y="-9.03" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="value">19:46 UTC</text>
+</g><!--19:46 UTC: Shadow exits Atlantic coast at Newfoundland--><g data-part="shadow-exits-atlantic-coast-at-newfoundland" data-role="label"><title>19:46 UTC: Shadow exits Atlantic coast at Newfoundland</title>
+<text x="540" y="21.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Shadow exits</text>
+<text x="540" y="35.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Atlantic coast at</text>
+<text x="540" y="49.97" font-size="11" font-weight="500" fill="#000000" text-anchor="middle" data-role="label">Newfoundland</text>
+</g></g>
+</svg>
