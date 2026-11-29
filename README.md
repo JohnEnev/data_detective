@@ -37,6 +37,8 @@ flowchart LR
 | **ClickHouse** | Queries `wiki.wikistat` (**649.5B rows**, indexed by `(path, time)`) for daily spike curves, tight 3-day peak cross-language breakdowns (often **19–140 ms** server-side engine time via `statistics.elapsed`), live **★ Wildcard Anomaly** discovery, and **Free Explore** on any Wikipedia article. |
 | **F13 Espresso API** | Uses all **4 documented Espresso modes** via the OpenAI-compatible `/v1/chat/completions` endpoint (`model: "espresso"`): **Charts** (exact ClickHouse daily/language numbers), **Maps**, **Timelines**, and **`photo: true` / `labels: true` (55 languages)** X-Ray Diagrams & Drawings. Respects the 2 req/s rate limit with automatic `Retry-After` backoff. |
 | **Tavily Search API** | Synthesizes live real-world **Field Reports** explaining why each spike occurred on its exact ClickHouse peak date, with double-unescaped HTML and truncated-tag scrubbing. |
+| **Backend & Storage** | Pure **Python 3.13** stdlib (`http.server.ThreadingHTTPServer`, `urllib.request`, `sqlite3`, `xml.etree.ElementTree`, `json`) + local cache (`cache.db`, `assets/`). **Zero `pip install` required.** |
+| **Frontend** | Vanilla **HTML5**, editorial **CSS3**, and **ES-module JavaScript** (`static/index.html`, `static/styles.css`, `static/app.js`) with live SVG `getBBox()`/`getScreenCTM()` DOM redaction and X-Ray compositing. **Zero `npm install` required.** |
 
 ---
 
@@ -53,7 +55,10 @@ flowchart LR
 
 **Zero third-party dependencies** — requires only **Python 3.10+** (tested on Python 3.13).
 
-1. **Configure API keys** in `../.env` (project root):
+1. **Configure API keys** in `.env` (copy from `.env.example`):
+   ```bash
+   cp .env.example .env
+   ```
    ```env
    ESPRESSO_API_KEY=your_f13_espresso_key
    TAVILY_API_KEY=your_tavily_key
@@ -62,9 +67,8 @@ flowchart LR
    CLICKHOUSE_USER=
    CLICKHOUSE_PASSWORD=
    ```
-2. **Prewarm live ClickHouse queries, Tavily reports, and Espresso SVGs / X-Ray PNGs:**
+2. **Prewarm live ClickHouse queries, Tavily reports, and Espresso SVGs / X-Ray PNGs *(Optional — prewarmed assets are included!)*:**
    ```bash
-   cd data-detective
    python3 prewarm.py --languages en,de,ja
    ```
 3. **Start the server:**
