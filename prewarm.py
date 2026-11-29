@@ -187,6 +187,7 @@ def main() -> int:
                 mode="explorer",
                 allow_live=not args.skip_clickhouse,
                 force_refresh=args.force,
+                record_peek=False,
             )
             m = dossier["clickhouse"]["metrics"]
             print(

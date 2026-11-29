@@ -25,7 +25,7 @@ from clickhouse_client import (
     normalize_wiki_path,
     peak_window_bounds,
 )
-from espresso_client import build_bar_chart_prompt, build_espresso_payload, build_line_chart_prompt
+from espresso_client import SUPPORTED_LANGUAGES, build_bar_chart_prompt, build_espresso_payload, build_line_chart_prompt
 from server import AppState, make_handler, redact_sql_for_mystery
 from svg_processor import process_svg
 from tavily_client import clean_tavily_text
@@ -166,6 +166,12 @@ class TestEspressoParameterRules(unittest.TestCase):
         self.assertTrue(draw["photo"])
         self.assertTrue(draw["labels"])
         self.assertEqual(draw["language"], "ja")
+
+    def test_all_55_espresso_languages_supported(self) -> None:
+        self.assertEqual(len(SUPPORTED_LANGUAGES), 55)
+        codes = {l["code"] for l in SUPPORTED_LANGUAGES}
+        for required in ("en", "de", "fr", "es", "pt-PT", "pt-BR", "sr-Latn", "zh-Hans", "zh-Hant", "ja", "ko", "fil", "he", "ur"):
+            self.assertIn(required, codes)
 
     def test_prompt_builders_include_explicit_units(self) -> None:
         line_p = build_line_chart_prompt("Case 001", [{"day": "2023-08-14", "views": 16072}])
@@ -357,6 +363,84 @@ class TestHttpServerRoutes(unittest.TestCase):
         self.assertEqual(ra["progress"]["total_score"], 0)
         self.assertEqual(ra["progress"]["solved_count"], 0)
         self.assertEqual(ra["progress"]["streak"], 0)
+
+    def test_explorer_peek_sets_zero_bounty_and_neutral_wildcard_urls(self) -> None:
+        # 1. Verify /api/languages returns all 55 Espresso languages
+        st, raw_l, _ = self._req("/api/languages")
+        self.assertEqual(st, 200)
+        self.assertEqual(len(json.loads(raw_l)["languages"]), 55)
+
+        # 2. Explorer peek exploit prevention: peek at unsolved Case 002 -> bounty drops to 0!
+        st, raw_exp, _ = self._req("/api/cases/case-002?mode=explorer&live=0")
+        self.assertEqual(st, 200)
+        d_exp = json.loads(raw_exp)
+        self.assertTrue(d_exp["progress"]["explorer_peeked"])
+        self.assertEqual(d_exp["progress"]["potential_score"], 0)
+        self.assertTrue(d_exp["progress"]["score_breakdown"]["explorer_peeked"])
+
+        # Switch back to Mystery and submit the right answer -> earns 0 pts & 0 streak!
+        st, raw_g, _ = self._req("/api/cases/case-002/guess", method="POST", body={"guess": "Total Solar Eclipse of April 8, 2024"})
+        self.assertEqual(st, 200)
+        g_res = json.loads(raw_g)
+        self.assertTrue(g_res["correct"])
+        self.assertEqual(g_res["score_awarded"], 0)
+        self.assertEqual(g_res["overall_progress"]["total_score"], 0)
+        self.assertEqual(g_res["overall_progress"]["streak"], 0)
+
+        # Reset Case 002 -> explorer_peeked cleared, bounty restored to 1,000!
+        st, raw_rst, _ = self._req("/api/cases/case-002/reset", method="POST", body={})
+        self.assertEqual(st, 200)
+        rst = json.loads(raw_rst)["progress"]
+        self.assertFalse(rst["explorer_peeked"])
+        self.assertEqual(rst["potential_score"], 1000)
+
+        # 3. Legacy wildcard asset filenames migrate to opaque neutral wildcard_plate_* URLs!
+        assets_dir = self.state.assets_dir
+        (assets_dir / "wildcard_xray_aurora_en.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"><text x="10" y="20">Aurora</text></svg>', encoding="utf-8")
+        (assets_dir / "wildcard_xray_aurora_en.png").write_bytes(b"\x89PNG\r\n\x1a\nfake")
+        with self.state._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO espresso_cache
+                (cache_key, kind, prompt, language, photo, svg_file, png_file, latency_ms, created_at)
+                VALUES ('wildcard_xray_aurora_en', 'drawing', 'Aurora', 'en', 1, 'wildcard_xray_aurora_en.svg', 'wildcard_xray_aurora_en.png', 10.0, '2026-01-01')
+                """
+            )
+        legacy_snap = {
+            "id": "case-daily",
+            "wiki_path": "Aurora",
+            "answer_label": "Aurora Borealis",
+            "accepted_answers": ["aurora", "aurora borealis"],
+            "category": "Astronomy & Space Weather",
+            "raw_choices": [
+                {"key": "t", "label": "Aurora Borealis", "correct": True},
+                {"key": "d1", "label": "Decoy 1", "correct": False},
+                {"key": "d2", "label": "Decoy 2", "correct": False},
+                {"key": "d3", "label": "Decoy 3", "correct": False},
+            ],
+            "peak_day": "2024-05-11",
+            "discovery_sql": "SELECT 1",
+            "discovery_source": "wikistat_indexed_scan",
+            "daily": {"data": [{"day": "2024-05-11", "views": 10000}], "sql": "SELECT path='Aurora'", "elapsed_ms": 12.0, "server_ms": 12.0, "rows_note": "ok", "source": "cache", "metrics": compute_spike_metrics([{"day": "2024-05-11", "views": 10000}])},
+            "languages": {"data": [{"project": "en", "views": 10000}], "sql": "SELECT path IN ('Aurora')", "elapsed_ms": 10.0, "server_ms": 10.0, "rows_note": "ok", "source": "cache", "unit": "3-day peak"},
+            "tavily_report": {"answer": "Geomagnetic storm", "results": []},
+            "chart_title": "Wildcard",
+            "chart_slug": None,
+            "xray_slug": "wildcard_xray_aurora_en",
+            "redact_keywords": ["Aurora"],
+        }
+        self.state._set_meta("wildcard_snapshot", json.dumps(legacy_snap))
+        self.state._daily_cache = None
+        self.state._migrate_legacy_wildcard_assets()
+
+        # Unlock X-Ray in Mystery mode and verify png_url is neutral (no 'aurora'!)
+        self._req("/api/daily-case/unlock", method="POST", body={"asset_id": "xray"})
+        st, raw_wc, _ = self._req("/api/daily-case?mode=mystery&live=0")
+        self.assertEqual(st, 200)
+        wc = json.loads(raw_wc)
+        xray_asset = next(a for a in wc["assets"] if a["id"] == "xray")
+        self.assertEqual(xray_asset["png_url"], "/assets/wildcard_plate_xray_en.png")
+        self.assertNotIn("aurora", (xray_asset["png_url"] or "").lower())
 
 
 if __name__ == "__main__":

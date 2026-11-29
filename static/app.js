@@ -494,13 +494,21 @@ function renderClueChips(chipsEl, clueStates, svg, assetId, revealedSet, onRevea
 // SCORE BREAKDOWN & PROGRESS UI
 // =========================================================================
 
-function renderScoreBreakdown(progress) {
+function renderScoreBreakdown(progress, isExplorerPeekView = false) {
   const badge = $("potential-score-badge");
   const box = $("score-breakdown");
   if (!progress || !badge || !box) return;
 
   const bd = progress.score_breakdown;
-  const bounty = progress.potential_score ?? bd?.final_bounty ?? 1000;
+  const peeked = Boolean(progress.explorer_peeked || bd?.explorer_peeked || isExplorerPeekView);
+  const bounty = peeked ? 0 : (progress.potential_score ?? bd?.final_bounty ?? 1000);
+
+  if (peeked && !progress.solved) {
+    badge.textContent = "Bounty: 0 pts (Explorer Peek)";
+    box.innerHTML = `<span class="bd-deduct">Explorer peek used · 0 pts eligible</span> — reset case to replay for points`;
+    return;
+  }
+
   badge.textContent = `Case Bounty: ${fmtNum(bounty)} / 1,000 pts`;
 
   if (!bd || !bd.items || bd.items.length === 0) {
@@ -699,18 +707,31 @@ function renderActiveDossier() {
   const asset = d.assets.find((a) => a.id === state.activeAssetId) || d.assets[0];
   renderCaseAsset(asset);
 
-  // Deduction Panel & Itemized Case Bounty
+  // Deduction Panel & Itemized Case Bounty (single source of truth from server!)
   $("case-briefing").textContent = c.briefing;
-  renderScoreBreakdown(d.progress);
+  const isExplorerPeekView = d.mode === "explorer" && !d.progress.solved;
+  renderScoreBreakdown(d.progress, isExplorerPeekView);
 
   if (d.unlocked) {
     $("mystery-controls").classList.add("hidden");
-    $("solved-banner").classList.remove("hidden");
+    const banner = $("solved-banner");
+    banner.classList.remove("hidden");
+    banner.classList.toggle("explorer-peek-banner", isExplorerPeekView);
+    $("solved-stamp").textContent = isExplorerPeekView
+      ? "EXPLORER MODE · ANSWER REVEALED"
+      : `CASE CLOSED · ${fmtNum(d.progress.score)} PTS`;
     $("solved-subject").textContent = `${c.answer_label || c.title} (${c.wiki_path})`;
     $("solved-explanation").textContent = stripRawHtml(c.explanation || "");
+    $("btn-reset-case").textContent = isExplorerPeekView
+      ? "Reset Case to Play for Points"
+      : "Re-Open Mystery (Replay & Reshuffle)";
   } else {
     $("mystery-controls").classList.remove("hidden");
     $("solved-banner").classList.add("hidden");
+    $("solved-banner").classList.remove("explorer-peek-banner");
+    // Explicitly wipe stale answer text from hidden DOM!
+    $("solved-subject").textContent = "";
+    $("solved-explanation").textContent = "";
     $("guess-feedback").classList.add("hidden");
     $("guess-input").value = "";
 
@@ -754,8 +775,11 @@ function renderCaseAsset(asset) {
 
   const gateEl = $("plate-locked-gate");
   const stackEl = $("xray-stack");
+  const frostedPill = $("frosted-note-pill");
   if (asset.locked) {
     $("asset-source-pill").textContent = "SEALED";
+    if (frostedPill) frostedPill.classList.add("hidden");
+    $("xray-photo").classList.remove("mystery-frosted");
     gateEl.classList.remove("hidden");
     stackEl.classList.add("hidden");
     $("svg-stage").classList.remove("is-map");
@@ -787,6 +811,9 @@ function renderCaseAsset(asset) {
   $("quiz-toggle-label").textContent = state.quizModeActive ? "Quiz Mode: ON" : "Quiz / Redact <text>";
 
   const hasPhoto = Boolean(asset.png_url);
+  const shouldFrostPhoto = !d.unlocked && hasPhoto && asset.kind === "drawing";
+  $("xray-photo").classList.toggle("mystery-frosted", shouldFrostPhoto);
+  if (frostedPill) frostedPill.classList.toggle("hidden", !shouldFrostPhoto);
   $("xray-controls").classList.toggle("disabled", !hasPhoto);
   $("xray-slider").value = String(state.xrayOpacity);
   $("xray-pct-readout").textContent = `${state.xrayOpacity}%`;
@@ -1213,6 +1240,8 @@ function wireEvents() {
 
   // Reset all progress button (clean judge demo reset)
   $("btn-reset-all").addEventListener("click", async () => {
+    $("solved-subject").textContent = "";
+    $("solved-explanation").textContent = "";
     const res = await api("/api/progress/reset", { method: "POST", body: "{}" });
     state.casesSummary = res.cases || state.casesSummary;
     state.revealedLocal = new Set();
@@ -1298,6 +1327,8 @@ function wireEvents() {
   });
 
   $("btn-reset-case").addEventListener("click", async () => {
+    $("solved-subject").textContent = "";
+    $("solved-explanation").textContent = "";
     const endpoint =
       state.activeCaseId === "case-daily"
         ? "/api/daily-case/reset"

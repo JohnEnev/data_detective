@@ -12,6 +12,7 @@ import json
 import mimetypes
 import os
 import re
+import shutil
 import sqlite3
 import urllib.parse
 from datetime import datetime, timezone
@@ -98,6 +99,7 @@ class AppState:
         # Server-side-only secret clue lookup: (case_id, asset_id) -> {clue_id: {text, kind, spoiler}}
         self._secret_clues: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
         self._init_progress_tables()
+        self._migrate_legacy_wildcard_assets()
 
     @contextlib.contextmanager
     def _connect(self):
@@ -124,6 +126,7 @@ class AppState:
                     unlocked_assets_json TEXT NOT NULL DEFAULT '["chart"]',
                     tavily_unlocked INTEGER NOT NULL DEFAULT 0,
                     shuffle_seed INTEGER NOT NULL DEFAULT 0,
+                    explorer_peeked INTEGER NOT NULL DEFAULT 0,
                     updated_at TEXT NOT NULL
                 )
                 """
@@ -135,6 +138,8 @@ class AppState:
                 conn.execute("ALTER TABLE case_progress ADD COLUMN tavily_unlocked INTEGER NOT NULL DEFAULT 0")
             if "shuffle_seed" not in cols:
                 conn.execute("ALTER TABLE case_progress ADD COLUMN shuffle_seed INTEGER NOT NULL DEFAULT 0")
+            if "explorer_peeked" not in cols:
+                conn.execute("ALTER TABLE case_progress ADD COLUMN explorer_peeked INTEGER NOT NULL DEFAULT 0")
 
             conn.execute(
                 """
@@ -168,6 +173,72 @@ class AppState:
         with self._connect() as conn:
             conn.execute("INSERT OR REPLACE INTO detective_meta (key, value) VALUES (?, ?)", (key, value))
 
+    def _migrate_legacy_wildcard_assets(self) -> None:
+        """
+        Migrate any legacy entity-named wildcard assets (e.g. wildcard_xray_aurora_en.png)
+        to opaque neutral filenames (wildcard_plate_chart, wildcard_plate_xray_en) so
+        DevTools Network URLs never leak the Wildcard subject.
+        """
+        saved_raw = self._get_meta("wildcard_snapshot")
+        if not saved_raw:
+            return
+        try:
+            snap = json.loads(saved_raw)
+        except Exception:
+            return
+
+        changed = False
+        mappings = [
+            ("chart_slug", "wildcard_plate_chart"),
+            ("xray_slug", "wildcard_plate_xray_en"),
+        ]
+        for field, target_slug in mappings:
+            old_slug = snap.get(field)
+            if not old_slug or old_slug == target_slug:
+                continue
+            with self._connect() as conn:
+                old_row = conn.execute("SELECT * FROM espresso_cache WHERE cache_key = ?", (old_slug,)).fetchone()
+            if old_row:
+                new_svg = f"{target_slug}.svg"
+                old_svg_path = self.assets_dir / old_row["svg_file"]
+                new_svg_path = self.assets_dir / new_svg
+                if old_svg_path.exists() and not new_svg_path.exists():
+                    shutil.copy2(old_svg_path, new_svg_path)
+
+                new_png = None
+                if old_row["png_file"]:
+                    new_png = f"{target_slug}.png"
+                    old_png_path = self.assets_dir / old_row["png_file"]
+                    new_png_path = self.assets_dir / new_png
+                    if old_png_path.exists() and not new_png_path.exists():
+                        shutil.copy2(old_png_path, new_png_path)
+
+                if new_svg_path.exists():
+                    with self._connect() as conn:
+                        conn.execute(
+                            """
+                            INSERT OR REPLACE INTO espresso_cache
+                            (cache_key, kind, prompt, language, photo, svg_file, png_file, latency_ms, created_at)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                target_slug,
+                                old_row["kind"],
+                                old_row["prompt"],
+                                old_row["language"],
+                                old_row["photo"],
+                                new_svg,
+                                new_png,
+                                old_row["latency_ms"],
+                                old_row["created_at"],
+                            ),
+                        )
+                    snap[field] = target_slug
+                    changed = True
+
+        if changed:
+            self._set_meta("wildcard_snapshot", json.dumps(snap))
+
     def _get_meta_int(self, key: str, default: int = 0) -> int:
         val = self._get_meta(key)
         if val is None:
@@ -200,9 +271,21 @@ class AppState:
         unlocked_assets: list[str],
         tavily_unlocked: bool,
         wrong_attempts: int,
+        explorer_peeked: bool = False,
     ) -> dict[str, Any]:
-        """Compute exact itemized score math so every deducted point is 100% transparent."""
+        """Single source of truth for case score & itemized bounty breakdown."""
         base = 1000
+        if explorer_peeked:
+            return {
+                "base": base,
+                "items": [{"label": "Explorer peek used · 0 pts eligible", "delta": -base}],
+                "total_deducted": base,
+                "floor": 0,
+                "floored": False,
+                "explorer_peeked": True,
+                "final_bounty": 0,
+            }
+
         items: list[dict[str, Any]] = []
         total_deducted = 0
 
@@ -240,14 +323,45 @@ class AppState:
             "total_deducted": total_deducted,
             "floor": 150,
             "floored": raw_total < 150,
+            "explorer_peeked": False,
             "final_bounty": final_bounty,
         }
+
+    def mark_explorer_peeked(self, case_id: str) -> dict[str, Any]:
+        """Mark an unsolved case as Explorer-peeked so switching back to Mystery yields 0 pts."""
+        prog = self.get_case_progress(case_id)
+        if prog["solved"] or prog["explorer_peeked"]:
+            return prog
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO case_progress
+                (case_id, solved, score, best_score, attempts, revealed_clues_json, unlocked_assets_json, tavily_unlocked, shuffle_seed, explorer_peeked, updated_at)
+                VALUES (?, 0, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                ON CONFLICT(case_id) DO UPDATE SET
+                    explorer_peeked = 1,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    case_id,
+                    prog["score"],
+                    prog["best_score"],
+                    prog["attempts"],
+                    json.dumps(prog["revealed_clues"]),
+                    json.dumps(prog["unlocked_assets"]),
+                    1 if prog["tavily_unlocked"] else 0,
+                    prog["shuffle_seed"],
+                    now,
+                ),
+            )
+        return self.get_case_progress(case_id)
 
     def get_case_progress(self, case_id: str) -> dict[str, Any]:
         with self._connect() as conn:
             row = conn.execute("SELECT * FROM case_progress WHERE case_id = ?", (case_id,)).fetchone()
         if not row:
-            bd = self._compute_score_breakdown(case_id, [], ["chart"], False, 0)
+            bd = self._compute_score_breakdown(case_id, [], ["chart"], False, 0, False)
             return {
                 "case_id": case_id,
                 "solved": False,
@@ -258,6 +372,7 @@ class AppState:
                 "unlocked_assets": ["chart"],
                 "tavily_unlocked": False,
                 "shuffle_seed": 0,
+                "explorer_peeked": False,
                 "potential_score": bd["final_bounty"],
                 "score_breakdown": bd,
             }
@@ -267,7 +382,8 @@ class AppState:
             unlocked_assets.insert(0, "chart")
         tavily_unlocked = bool(row["tavily_unlocked"])
         attempts = int(row["attempts"])
-        bd = self._compute_score_breakdown(case_id, revealed, unlocked_assets, tavily_unlocked, attempts)
+        explorer_peeked = bool(row["explorer_peeked"])
+        bd = self._compute_score_breakdown(case_id, revealed, unlocked_assets, tavily_unlocked, attempts, explorer_peeked)
         return {
             "case_id": case_id,
             "solved": bool(row["solved"]),
@@ -278,6 +394,7 @@ class AppState:
             "unlocked_assets": unlocked_assets,
             "tavily_unlocked": tavily_unlocked,
             "shuffle_seed": int(row["shuffle_seed"] or 0),
+            "explorer_peeked": explorer_peeked,
             "potential_score": bd["final_bounty"],
             "score_breakdown": bd,
         }
@@ -389,9 +506,9 @@ class AppState:
         best_streak = self._get_meta_int("best_streak", 0)
 
         if eval_res["correct"]:
-            awarded = prog["potential_score"]
+            awarded = 0 if prog["explorer_peeked"] else prog["potential_score"]
             new_best = max(prog["best_score"], awarded)
-            if not prog["solved"]:
+            if not prog["solved"] and not prog["explorer_peeked"]:
                 streak += 1
                 best_streak = max(best_streak, streak)
                 self._set_meta_int("streak", streak)
@@ -480,8 +597,8 @@ class AppState:
             conn.execute(
                 """
                 INSERT INTO case_progress
-                (case_id, solved, score, best_score, attempts, revealed_clues_json, unlocked_assets_json, tavily_unlocked, shuffle_seed, updated_at)
-                VALUES (?, 0, 0, ?, 0, '[]', '["chart"]', 0, ?, ?)
+                (case_id, solved, score, best_score, attempts, revealed_clues_json, unlocked_assets_json, tavily_unlocked, shuffle_seed, explorer_peeked, updated_at)
+                VALUES (?, 0, 0, ?, 0, '[]', '["chart"]', 0, ?, 0, ?)
                 ON CONFLICT(case_id) DO UPDATE SET
                     solved = 0,
                     score = 0,
@@ -490,6 +607,7 @@ class AppState:
                     unlocked_assets_json = '["chart"]',
                     tavily_unlocked = 0,
                     shuffle_seed = excluded.shuffle_seed,
+                    explorer_peeked = 0,
                     updated_at = excluded.updated_at
                 """,
                 (case_id, prog["best_score"], new_seed, now),
@@ -610,9 +728,11 @@ class AppState:
             )
         return out
 
-    def build_case_dossier(self, case_id: str, *, mode: str = "mystery", allow_live: bool = False) -> dict[str, Any]:
+    def build_case_dossier(self, case_id: str, *, mode: str = "mystery", allow_live: bool = False, record_peek: bool = True) -> dict[str, Any]:
         case = CASES_BY_ID[case_id]
         prog = self.get_case_progress(case_id)
+        if mode == "explorer" and not prog["solved"] and record_peek:
+            prog = self.mark_explorer_peeked(case_id)
         unlocked = (mode == "explorer") or prog["solved"]
 
         daily_res, lang_res = self._get_case_clickhouse_data(case, allow_live=allow_live)
@@ -834,7 +954,7 @@ class AppState:
 
         chart_title = f"en.wikipedia Daily Views — Wildcard Anomaly ({peak_day[:7]})"
         chart_prompt = build_line_chart_prompt(chart_title, metrics["window_series"] or daily_res["data"])
-        chart_slug = f"wildcard_chart_{wiki_path.lower()[:28]}_{peak_day.replace('-', '')}"
+        chart_slug = "wildcard_plate_chart"
         chart_eres = None
         try:
             chart_eres = self.espresso.generate(
@@ -842,11 +962,12 @@ class AppState:
                 kind="chart",
                 explicit_slug=chart_slug,
                 allow_live=allow_live,
+                force_refresh=force_refresh,
             )
         except Exception:
             chart_eres = None
 
-        xray_slug = f"wildcard_xray_{wiki_path.lower()[:28]}_en"
+        xray_slug = "wildcard_plate_xray_en"
         xray_eres = None
         try:
             xray_eres = self.espresso.generate(
@@ -857,6 +978,7 @@ class AppState:
                 photo=True,
                 explicit_slug=xray_slug,
                 allow_live=allow_live,
+                force_refresh=force_refresh,
             )
         except Exception:
             xray_eres = None
@@ -894,10 +1016,19 @@ class AppState:
         self._daily_cache = snap
         return snap
 
-    def build_daily_case(self, *, mode: str = "mystery", allow_live: bool = True, force_refresh: bool = False) -> dict[str, Any]:
+    def build_daily_case(
+        self,
+        *,
+        mode: str = "mystery",
+        allow_live: bool = True,
+        force_refresh: bool = False,
+        record_peek: bool = True,
+    ) -> dict[str, Any]:
         """Build the ★ Wildcard Anomaly dossier with full paid progression & zero DevTools leaks."""
         dc = self._load_or_discover_wildcard(allow_live=allow_live, force_refresh=force_refresh)
         prog = self.get_case_progress("case-daily")
+        if mode == "explorer" and not prog["solved"] and record_peek:
+            prog = self.mark_explorer_peeked("case-daily")
         unlocked = (mode == "explorer") or prog["solved"]
 
         safe_daily = dict(dc["daily"])
@@ -1135,8 +1266,8 @@ class AppState:
         best_streak = self._get_meta_int("best_streak", 0)
 
         if eval_res["correct"]:
-            awarded = prog["potential_score"]
-            if not prog["solved"]:
+            awarded = 0 if prog["explorer_peeked"] else prog["potential_score"]
+            if not prog["solved"] and not prog["explorer_peeked"]:
                 streak += 1
                 best_streak = max(best_streak, streak)
                 self._set_meta_int("streak", streak)
@@ -1233,7 +1364,7 @@ class AppState:
             subject = dc["answer_label"]
             title = f"Wildcard X-Ray ({lang.upper()})"
             redact_keywords = dc["redact_keywords"]
-            slug = f"wildcard_xray_{dc['wiki_path'].lower()[:28]}_{lang}"
+            slug = f"wildcard_plate_xray_{lang}"
         elif case_id and case_id in CASES_BY_ID:
             case = CASES_BY_ID[case_id]
             prog = self.get_case_progress(case_id)

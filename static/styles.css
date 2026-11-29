@@ -346,12 +346,16 @@ body {
 
 /* ---------------- SVG INTERACTIVE TOOLBAR ---------------- */
 .svg-toolbar {
+  position: sticky;
+  top: 72px;
+  z-index: 25;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  background: var(--paper-card);
+  background: rgba(251, 248, 241, 0.96);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--paper-border);
   border-radius: 12px;
   padding: 9px 14px;
@@ -500,6 +504,8 @@ input[type="range"] { accent-color: var(--crimson); width: 108px; cursor: pointe
   max-width: 960px;
   margin: 0 auto;
   background: transparent;
+  overflow: hidden;
+  border-radius: 8px;
 }
 
 .xray-photo {
@@ -510,6 +516,28 @@ input[type="range"] { accent-color: var(--crimson); width: 108px; cursor: pointe
   height: auto;
   border-radius: 8px;
   object-fit: contain;
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+.xray-photo.mystery-frosted {
+  filter: blur(11px) saturate(0.75);
+  transform: scale(1.03);
+}
+
+.frosted-pill {
+  background: rgba(184, 115, 20, 0.16);
+  color: #8c5307;
+  border: 1px solid rgba(184, 115, 20, 0.32);
+}
+
+.explorer-peek-banner {
+  background: #f2f6f8;
+  border-color: rgba(28, 110, 114, 0.45);
+}
+
+.explorer-peek-banner .solved-stamp {
+  color: var(--teal);
+  border-color: var(--teal);
 }
 
 .svg-mount {
