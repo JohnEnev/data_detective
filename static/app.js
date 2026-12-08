@@ -1,10 +1,12 @@
-// Data Detective (Zeitgeist X-Ray) — Zero-Leak Server-Redacted SVG Engine, X-Ray Photo Blender & Live Dossier UI
+// Data Detective (Zeitgeist X-Ray) — server-redacted SVG clue engine, X-Ray photo blender & dossier UI
 
 const state = {
   view: "cases", // 'cases' | 'explore'
   playMode: "mystery", // 'mystery' | 'explorer'
   casesSummary: [],
   languages: [],
+  daily: null, // { date, number, case_id, case_number, max_misses, share_url }
+  activeKey: "case-001", // a case id, or "daily"
   activeCaseId: "case-001",
   activeDossier: null,
   activeAssetId: "chart",
@@ -37,6 +39,119 @@ async function api(path, opts = {}) {
     throw new Error(data.error || `HTTP ${res.status}`);
   }
   return data;
+}
+
+// =========================================================================
+// PER-PLAYER STATE (browser only)
+// The server is stateless: each case's progress is an HMAC-signed token the
+// server hands back after every move. We keep tokens in localStorage (with an
+// in-memory fallback when storage is blocked) and send them with each request.
+// =========================================================================
+
+const STORE_PREFIX = "dd.v2.";
+const memStore = new Map();
+const store = {
+  get(key) {
+    try {
+      const v = window.localStorage.getItem(STORE_PREFIX + key);
+      if (v !== null) return v;
+    } catch {
+      /* storage blocked */
+    }
+    return memStore.has(key) ? memStore.get(key) : null;
+  },
+  set(key, value) {
+    memStore.set(key, value);
+    try {
+      window.localStorage.setItem(STORE_PREFIX + key, value);
+    } catch {
+      /* storage blocked or full: keep in memory for this tab */
+    }
+  },
+  clearAll() {
+    memStore.clear();
+    try {
+      Object.keys(window.localStorage)
+        .filter((k) => k.startsWith(STORE_PREFIX))
+        .forEach((k) => window.localStorage.removeItem(k));
+    } catch {
+      /* ignore */
+    }
+  },
+};
+
+function caseTokenKey(caseId) {
+  return `case.${caseId}`;
+}
+function dailyTokenKey(date) {
+  return `daily.${date}`;
+}
+function activeTokenKey() {
+  return state.activeKey === "daily" && state.daily ? dailyTokenKey(state.daily.date) : caseTokenKey(state.activeCaseId);
+}
+function getActiveToken() {
+  return store.get(activeTokenKey());
+}
+function saveActiveToken(token) {
+  if (token) store.set(activeTokenKey(), token);
+}
+
+function decodeToken(token) {
+  if (!token) return null;
+  try {
+    const body = token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(body + "===".slice((body.length + 3) % 4)));
+  } catch {
+    return null;
+  }
+}
+
+function readStreak() {
+  try {
+    const s = JSON.parse(store.get("streak") || "{}");
+    return { streak: Number(s.streak || 0), best: Number(s.best || 0) };
+  } catch {
+    return { streak: 0, best: 0 };
+  }
+}
+function writeStreak(s) {
+  store.set("streak", JSON.stringify(s));
+}
+
+function detectiveRank(totalScore, solvedCount) {
+  if (solvedCount >= 4 && totalScore >= 3000) return "Chief Archivist";
+  if (solvedCount >= 3 || totalScore >= 2100) return "Lead Forensic Analyst";
+  if (solvedCount >= 2 || totalScore >= 1300) return "Senior Investigator";
+  if (solvedCount >= 1 || totalScore >= 500) return "Field Detective";
+  return "Junior Sleuth";
+}
+
+function computeOverallProgress() {
+  let total = 0;
+  const solvedIds = [];
+  const perCase = {};
+  state.casesSummary.forEach((c) => {
+    const s = decodeToken(store.get(caseTokenKey(c.id)));
+    const best = Number(s?.best || 0);
+    const solved = Boolean(s?.solved);
+    perCase[c.id] = { solved, best_score: best };
+    total += best;
+    if (solved) solvedIds.push(c.id);
+  });
+  const { streak, best } = readStreak();
+  return {
+    total_score: total,
+    solved_count: solvedIds.length,
+    total_cases: state.casesSummary.length,
+    streak,
+    best_streak: best,
+    rank: detectiveRank(total, solvedIds.length),
+    cases: perCase,
+  };
+}
+
+function dailyState() {
+  return state.daily ? decodeToken(store.get(dailyTokenKey(state.daily.date))) : null;
 }
 
 function escapeHtml(str) {
@@ -139,7 +254,7 @@ function applyXrayBlend(svgMount, photoImg, opacityPct, crispLabels, readoutEl) 
 }
 
 // =========================================================================
-// ZERO-LEAK, VIEWBOX-CLAMPED, COLLISION-SAFE SVG REDACTION ENGINE
+// VIEWBOX-CLAMPED, COLLISION-SAFE SVG REDACTION ENGINE
 // =========================================================================
 
 function getRootSvgBBox(svg, el) {
@@ -505,14 +620,23 @@ function renderScoreBreakdown(progress, isExplorerPeekView = false) {
 
   if (peeked && !progress.solved) {
     badge.textContent = "Bounty: 0 pts (Explorer Peek)";
-    box.innerHTML = `<span class="bd-deduct">Explorer peek used · 0 pts eligible</span> — reset case to replay for points`;
+    box.innerHTML = `<span class="bd-deduct">Explorer peek used</span> — this case no longer awards points; replays are practice.`;
     return;
   }
+  if (progress.practice) {
+    badge.textContent = "Practice replay · 0 pts";
+    box.innerHTML = `You already know this answer, so replays are practice and award no points.`;
+    return;
+  }
+  const dailyNote =
+    progress.daily && !progress.solved && !progress.failed && progress.misses_left != null
+      ? ` · <strong>${progress.misses_left} guess${progress.misses_left === 1 ? "" : "es"} left today</strong>`
+      : "";
 
   badge.textContent = `Case Bounty: ${fmtNum(bounty)} / 1,000 pts`;
 
   if (!bd || !bd.items || bd.items.length === 0) {
-    box.innerHTML = `1,000 base · No deductions yet = <span class="bd-total">${fmtNum(bounty)} pts</span>`;
+    box.innerHTML = `1,000 base · No deductions yet = <span class="bd-total">${fmtNum(bounty)} pts</span>${dailyNote}`;
     return;
   }
 
@@ -521,7 +645,7 @@ function renderScoreBreakdown(progress, isExplorerPeekView = false) {
     parts.push(`<span class="bd-deduct">−${fmtNum(Math.abs(it.delta))} ${escapeHtml(it.label)}</span>`);
   });
   const floorTag = bd.floored ? " (min floor)" : "";
-  box.innerHTML = `${parts.join(" · ")} = <span class="bd-total">${fmtNum(bd.final_bounty)} pts${floorTag}</span>`;
+  box.innerHTML = `${parts.join(" · ")} = <span class="bd-total">${fmtNum(bd.final_bounty)} pts${floorTag}</span>${dailyNote}`;
 }
 
 // =========================================================================
@@ -529,41 +653,52 @@ function renderScoreBreakdown(progress, isExplorerPeekView = false) {
 // =========================================================================
 
 async function loadInitialData() {
-  const [langsRes, casesRes, healthRes] = await Promise.all([
+  const [langsRes, casesRes, healthRes, dailyRes] = await Promise.all([
     api("/api/languages"),
     api("/api/cases"),
     api("/api/health"),
+    api("/api/daily-case").catch(() => null),
   ]);
 
   state.languages = langsRes.languages || [];
   state.casesSummary = casesRes.cases || [];
+  state.daily = dailyRes;
 
   populateLanguageSelects();
-  updateHeaderProgress(casesRes.progress);
+  updateHeaderProgress();
   updateHealthStats(healthRes);
   renderCaseRail();
-  await selectCase(state.activeCaseId);
+  if (new URLSearchParams(window.location.search).has("daily") && state.daily) {
+    await selectDaily();
+  } else {
+    await selectCase(state.activeCaseId);
+  }
+}
+
+function languageOptionsHtml(codes = null) {
+  const langs = codes ? state.languages.filter((l) => codes.includes(l.code)) : state.languages;
+  return langs
+    .map((l) => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.name)} — ${escapeHtml(l.native)} (${escapeHtml(l.code)})</option>`)
+    .join("");
 }
 
 function populateLanguageSelects() {
-  const optionsHtml = state.languages
-    .map((l) => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.name)} — ${escapeHtml(l.native)} (${escapeHtml(l.code)})</option>`)
-    .join("");
-  ["lang-select", "exp-lang", "exp-relabel-select"].forEach((id) => {
-    const el = $(id);
-    if (el) el.innerHTML = optionsHtml;
-  });
+  const el = $("exp-lang");
+  if (el) el.innerHTML = languageOptionsHtml();
 }
 
-function updateHeaderProgress(progress) {
-  if (!progress) return;
-  $("hdr-rank").textContent = progress.rank || "Junior Sleuth";
-  $("hdr-score").textContent = fmtNum(progress.total_score || 0);
-  $("hdr-streak").textContent = String(progress.streak || 0);
-  $("rail-solved-count").textContent = `${progress.solved_count || 0} / ${progress.total_cases || 4} CLOSED`;
-  const wb = $("wildcard-badge");
-  if (wb) {
-    wb.textContent = progress.wildcard_solved ? `CLOSED · ${progress.wildcard_best_score}` : "AUTO-DISCOVERED";
+function updateHeaderProgress() {
+  const progress = computeOverallProgress();
+  $("hdr-rank").textContent = progress.rank;
+  $("hdr-score").textContent = fmtNum(progress.total_score);
+  $("hdr-streak").textContent = String(progress.streak);
+  $("rail-solved-count").textContent = `${progress.solved_count} / ${progress.total_cases} CLOSED`;
+
+  const ds = dailyState();
+  const badge = $("daily-badge");
+  if (badge && state.daily) {
+    badge.textContent = ds?.solved ? `SOLVED · ${ds.score}` : ds?.failed ? "MISSED" : "PLAY TODAY";
+    $("daily-title").textContent = `★ Daily Case #${state.daily.number}`;
   }
 }
 
@@ -578,12 +713,14 @@ function updateHealthStats(health) {
 
 function renderCaseRail() {
   const container = $("case-list");
+  const overall = computeOverallProgress();
   container.innerHTML = state.casesSummary
     .map((c) => {
-      const active = c.id === state.activeCaseId ? "active" : "";
+      const active = state.activeKey === c.id ? "active" : "";
+      const p = overall.cases[c.id] || { solved: false, best_score: 0 };
       const tags = c.asset_kinds.slice(0, 4).map((k) => `<span class="mini-tag">${escapeHtml(k)}</span>`).join("");
-      const solvedBadge = c.solved
-        ? `<span class="solved-chip">CLOSED · ${c.best_score}</span>`
+      const solvedBadge = p.solved
+        ? `<span class="solved-chip">CLOSED · ${fmtNum(p.best_score)}</span>`
         : `<span class="folder-spike">+${fmtNum(c.spike_pct)}%</span>`;
       return `
         <button class="case-folder ${active}" data-case-id="${escapeHtml(c.id)}">
@@ -603,7 +740,9 @@ function renderCaseRail() {
     btn.addEventListener("click", () => selectCase(btn.dataset.caseId));
   });
 
-  $("btn-daily-case").classList.toggle("active", state.activeCaseId === "case-daily");
+  const dailyBtn = $("btn-daily-case");
+  dailyBtn.classList.toggle("active", state.activeKey === "daily");
+  dailyBtn.classList.toggle("hidden", !state.daily);
 }
 
 function showStageTransitionLoader(title, sub = "") {
@@ -618,10 +757,24 @@ function showStageTransitionLoader(title, sub = "") {
   $("stage-loading").classList.remove("hidden");
 }
 
+async function selectDaily() {
+  if (!state.daily) return;
+  await openDossier("daily", state.daily.case_id);
+}
+
 async function selectCase(caseId, preserveAssetId = false) {
-  const switchedCase = caseId !== state.activeCaseId;
+  await openDossier(caseId, caseId, preserveAssetId);
+}
+
+async function reloadActive() {
+  await openDossier(state.activeKey, state.activeCaseId, true);
+}
+
+async function openDossier(key, caseId, preserveAssetId = false) {
+  const switched = key !== state.activeKey;
+  state.activeKey = key;
   state.activeCaseId = caseId;
-  if (switchedCase) {
+  if (switched) {
     state.quizModeActive = false;
     state.revealedLocal = new Set();
     state.revealedServerTexts = new Map();
@@ -629,37 +782,47 @@ async function selectCase(caseId, preserveAssetId = false) {
   }
   renderCaseRail();
 
-  if (caseId === "case-daily") {
-    showStageTransitionLoader(
-      "Scanning 649.5B ClickHouse rows for a live wildcard anomaly…",
-      "Pulling non-curated spike telemetry, Tavily field report, and Espresso plates"
-    );
-  } else if (switchedCase || !state.activeDossier) {
+  if (switched || !state.activeDossier) {
     showStageTransitionLoader("Opening sealed case dossier…", "Verifying ClickHouse spike metrics & Espresso plates");
   }
 
   try {
-    const endpoint =
-      caseId === "case-daily"
-        ? `/api/daily-case?mode=${encodeURIComponent(state.playMode)}`
-        : `/api/cases/${encodeURIComponent(caseId)}?mode=${encodeURIComponent(state.playMode)}`;
-    const dossier = await api(endpoint);
+    const params = new URLSearchParams({ mode: state.playMode });
+    if (key === "daily") params.set("daily", state.daily.date);
+    const token = getActiveToken();
+    const dossier = await api(`/api/cases/${encodeURIComponent(caseId)}?${params}`, {
+      headers: token ? { "X-DD-State": token } : {},
+    });
+    saveActiveToken(dossier.state);
+    if (dossier.state_reset) {
+      console.warn("Saved progress for this case could not be verified and was reset.");
+    }
     state.activeDossier = dossier;
 
     state.revealedLocal = new Set();
-    (dossier.progress?.revealed_clues || []).forEach((item) => {
-      if (item.token) state.revealedLocal.add(item.token);
-    });
+    const decoded = decodeToken(dossier.state);
+    (decoded?.revealed || []).forEach(([assetId, clueId]) => state.revealedLocal.add(`${assetId}:${clueId}`));
 
     if (!dossier.assets.some((a) => a.id === state.activeAssetId)) {
       state.activeAssetId = dossier.assets[0]?.id || "chart";
     }
+    updateHeaderProgress();
     renderActiveDossier();
   } catch (err) {
     $("case-title").textContent = `Could not load dossier: ${err.message}`;
   } finally {
     $("stage-loading").classList.add("hidden");
   }
+}
+
+// Every game POST carries the active token and stores the returned one.
+async function gamePost(action, payload = {}) {
+  const res = await api(`/api/cases/${encodeURIComponent(state.activeCaseId)}/${action}`, {
+    method: "POST",
+    body: JSON.stringify({ ...payload, state: getActiveToken() }),
+  });
+  saveActiveToken(res.state);
+  return res;
 }
 
 function renderActiveDossier() {
@@ -669,7 +832,8 @@ function renderActiveDossier() {
   const c = d.case;
   const metrics = d.clickhouse.metrics;
 
-  $("case-number-tag").textContent = c.id === "case-daily" ? "★ WILDCARD" : `CASE ${c.number}`;
+  const isDaily = state.activeKey === "daily";
+  $("case-number-tag").textContent = isDaily ? `★ DAILY #${state.daily.number}` : `CASE ${c.number}`;
   $("case-codename").textContent = c.codename;
   $("case-meta-hint").textContent = `· ${c.category} · ${c.era_hint}`;
   $("case-title").textContent = c.title;
@@ -709,7 +873,7 @@ function renderActiveDossier() {
 
   // Deduction Panel & Itemized Case Bounty (single source of truth from server!)
   $("case-briefing").textContent = c.briefing;
-  const isExplorerPeekView = d.mode === "explorer" && !d.progress.solved;
+  const isExplorerPeekView = d.mode === "explorer" && !d.progress.solved && !d.progress.failed;
   renderScoreBreakdown(d.progress, isExplorerPeekView);
 
   if (d.unlocked) {
@@ -719,15 +883,20 @@ function renderActiveDossier() {
     banner.classList.toggle("explorer-peek-banner", isExplorerPeekView);
     $("solved-stamp").textContent = isExplorerPeekView
       ? "EXPLORER MODE · ANSWER REVEALED"
-      : `CASE CLOSED · ${fmtNum(d.progress.score)} PTS`;
+      : d.progress.failed
+        ? "CASE UNSOLVED · ANSWER REVEALED"
+        : `CASE CLOSED · ${fmtNum(d.progress.score)} PTS`;
     $("solved-subject").textContent = `${c.answer_label || c.title} (${c.wiki_path})`;
     $("solved-explanation").textContent = stripRawHtml(c.explanation || "");
-    $("btn-reset-case").textContent = isExplorerPeekView
-      ? "Reset Case to Play for Points"
-      : "Re-Open Mystery (Replay & Reshuffle)";
+    $("btn-reset-case").textContent = "Replay (practice, reshuffled · no points)";
+    $("btn-reset-case").classList.toggle("hidden", isDaily);
+    const canShare = isDaily && (d.progress.solved || d.progress.failed || d.progress.explorer_peeked);
+    $("share-box").classList.toggle("hidden", !canShare);
+    if (canShare) $("share-preview").textContent = buildShareText();
   } else {
     $("mystery-controls").classList.remove("hidden");
     $("solved-banner").classList.add("hidden");
+    $("share-box").classList.add("hidden");
     $("solved-banner").classList.remove("explorer-peek-banner");
     // Explicitly wipe stale answer text from hidden DOM!
     $("solved-subject").textContent = "";
@@ -803,7 +972,7 @@ function renderCaseAsset(asset) {
     espresso_cache: "ESPRESSO SVG",
     espresso_live: "ESPRESSO LIVE",
     clickhouse_svg: "CLICKHOUSE SVG",
-    fallback_svg: "ARCHIVE SVG",
+    fallback_svg: "LOCAL SVG (NOT ESPRESSO)",
   };
   $("asset-source-pill").textContent = srcMap[asset.source] || "SVG";
 
@@ -819,8 +988,9 @@ function renderCaseAsset(asset) {
   $("xray-pct-readout").textContent = `${state.xrayOpacity}%`;
 
   const langControls = $("lang-controls");
-  if (asset.multilingual) {
+  if (asset.multilingual && (asset.languages || []).length > 1) {
     langControls.classList.remove("hidden");
+    $("lang-select").innerHTML = languageOptionsHtml(asset.languages);
     $("lang-select").value = asset.language || "en";
   } else {
     langControls.classList.add("hidden");
@@ -848,18 +1018,11 @@ function renderCaseAsset(asset) {
       }
       return false;
     },
-    onRevealClue: async ({ assetId, clueId, isSpoiler }) => {
+    onRevealClue: async ({ assetId, clueId }) => {
       let realText = null;
       if (!d.unlocked) {
         try {
-          const endpoint =
-            state.activeCaseId === "case-daily"
-              ? "/api/daily-case/clue"
-              : `/api/cases/${encodeURIComponent(state.activeCaseId)}/clue`;
-          const res = await api(endpoint, {
-            method: "POST",
-            body: JSON.stringify({ asset_id: assetId, clue_id: clueId, spoiler: isSpoiler }),
-          });
+          const res = await gamePost("clue", { asset_id: assetId, clue_id: clueId, language: asset.language });
           d.progress = res.progress;
           realText = res.clue_text || null;
           if (realText) {
@@ -885,18 +1048,11 @@ function renderCaseAsset(asset) {
 
 async function unlockEvidencePlate(assetId) {
   try {
-    const endpoint =
-      state.activeCaseId === "case-daily"
-        ? "/api/daily-case/unlock"
-        : `/api/cases/${encodeURIComponent(state.activeCaseId)}/unlock`;
-    await api(endpoint, {
-      method: "POST",
-      body: JSON.stringify({ asset_id: assetId }),
-    });
+    await gamePost("unlock", { asset_id: assetId });
     if (assetId !== "tavily") {
       state.activeAssetId = assetId;
     }
-    await selectCase(state.activeCaseId, true);
+    await reloadActive();
   } catch (err) {
     alert(`Unlock failed: ${err.message}`);
   }
@@ -929,6 +1085,10 @@ function renderTavilyPanel(container, report, allowPaidUnlock = false) {
   }
 
   const cleanAnswer = stripRawHtml(report.answer || "");
+  const archived = ["dossier_archive", "offline_fallback"].includes(report.source);
+  const sourceNote = archived
+    ? `<p class="mono-muted" style="font-size:11px;margin:0 0 6px">Archived dossier summary, not a live Tavily search.</p>`
+    : "";
   const sourcesHtml = (report.results || [])
     .map(
       (r) => `
@@ -940,7 +1100,7 @@ function renderTavilyPanel(container, report, allowPaidUnlock = false) {
     .join("");
 
   container.innerHTML = `
-    <p class="tavily-answer">${escapeHtml(cleanAnswer)}</p>
+    ${sourceNote}<p class="tavily-answer">${escapeHtml(cleanAnswer)}</p>
     <div class="tavily-sources">${sourcesHtml || '<span class="mono-muted">No web citations cached yet.</span>'}</div>
   `;
 }
@@ -1022,22 +1182,22 @@ function updateSqlDrawer(dailyRes, langRes) {
 async function submitCaseGuess(payload) {
   const feedbackEl = $("guess-feedback");
   try {
-    const endpoint =
-      state.activeCaseId === "case-daily"
-        ? "/api/daily-case/guess"
-        : `/api/cases/${encodeURIComponent(state.activeCaseId)}/guess`;
-    const res = await api(endpoint, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+    const res = await gamePost("guess", payload);
 
-    updateHeaderProgress(res.overall_progress);
-    const casesRes = await api("/api/cases");
-    state.casesSummary = casesRes.cases;
+    // Streak is a per-browser vanity counter: first-time solves extend it, counted misses reset it.
+    const streak = readStreak();
+    if (res.correct && res.first_solve && res.score_awarded > 0) {
+      streak.streak += 1;
+      streak.best = Math.max(streak.best, streak.streak);
+    } else if (!res.correct && res.counted) {
+      streak.streak = 0;
+    }
+    writeStreak(streak);
+    updateHeaderProgress();
     renderCaseRail();
 
-    if (res.correct) {
-      await selectCase(state.activeCaseId, true);
+    if (res.correct || res.progress?.failed) {
+      await reloadActive();
     } else {
       feedbackEl.textContent = res.feedback;
       feedbackEl.className = "guess-feedback feedback-error";
@@ -1054,13 +1214,52 @@ async function submitCaseGuess(payload) {
   }
 }
 
+// Wordle-style share text for the daily case. Plates: 🟨 opened, ⬜ left sealed.
+// Guesses: 🟥 per miss, 🟩 for the solve. 👀 if Explorer mode was peeked.
+function buildShareText() {
+  const s = dailyState();
+  if (!s || !state.daily) return "";
+  const summary = state.casesSummary.find((c) => c.id === state.daily.case_id);
+  const plateIds = [...(summary?.asset_ids || []), "tavily"];
+  const plates = plateIds
+    .map((id) => ((id === "tavily" ? s.tavily : (s.unlocked || []).includes(id)) ? "🟨" : "⬜"))
+    .join("");
+  const guesses = "🟥".repeat(Number(s.attempts || 0)) + (s.solved ? "🟩" : "");
+  const clues = (s.revealed || []).length;
+  const misses = Number(s.attempts || 0);
+  const outcome = s.peeked ? "👀 peeked" : s.solved ? `${fmtNum(s.score)} pts` : "unsolved";
+  return [
+    `Data Detective #${state.daily.number} 📈 ${plates} ${guesses}`.trim(),
+    `${clues} clue${clues === 1 ? "" : "s"}, ${misses} miss${misses === 1 ? "" : "es"} · ${outcome}`,
+    state.daily.share_url || window.location.origin,
+  ].join("\n");
+}
+
+async function copyShareText() {
+  const text = buildShareText();
+  const btn = $("btn-share");
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "Copied!";
+  } catch {
+    // Clipboard blocked: select the preview so the player can copy manually.
+    const range = document.createRange();
+    range.selectNodeContents($("share-preview"));
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    btn.textContent = "Press Ctrl/Cmd+C";
+  }
+  setTimeout(() => (btn.textContent = "Share result"), 1800);
+}
+
 async function handleRelabelCaseAsset(newLang) {
   const d = state.activeDossier;
   if (!d) return;
   const asset = d.assets.find((a) => a.id === state.activeAssetId);
   if (!asset) return;
 
-  $("stage-loading-text").textContent = `Asking F13 Espresso for [${newLang.toUpperCase()}] labels…`;
+  $("stage-loading-text").textContent = `Loading cached [${newLang.toUpperCase()}] Espresso labels…`;
   $("stage-loading-sub").textContent = "";
   $("stage-loading").classList.remove("hidden");
   try {
@@ -1071,8 +1270,10 @@ async function handleRelabelCaseAsset(newLang) {
         asset_id: asset.id,
         language: newLang,
         mode: state.playMode,
+        state: getActiveToken(),
       }),
     });
+    saveActiveToken(res.state);
     Object.assign(asset, {
       svg: res.svg,
       png_url: res.png_url || asset.png_url,
@@ -1083,8 +1284,6 @@ async function handleRelabelCaseAsset(newLang) {
       title: res.title,
     });
     renderCaseAsset(asset);
-    const health = await api("/api/health");
-    updateHealthStats(health);
   } catch (err) {
     alert(`Could not re-label visual: ${err.message}`);
   } finally {
@@ -1111,7 +1310,7 @@ async function runFreeExplore(topic, year, language) {
   try {
     const data = await api("/api/explore", {
       method: "POST",
-      body: JSON.stringify({ topic, year: Number(year), language, generate_visuals: true }),
+      body: JSON.stringify({ topic, year: Number(year), language }),
     });
 
     if (!data.found) {
@@ -1126,8 +1325,6 @@ async function runFreeExplore(topic, year, language) {
     state.exploreQuizActive = false;
     state.exploreRevealed = new Set();
     renderExploreResults();
-    const health = await api("/api/health");
-    updateHealthStats(health);
   } catch (err) {
     errEl.textContent = err.message;
     errEl.classList.remove("hidden");
@@ -1168,7 +1365,7 @@ function renderExploreResults() {
 
   const asset = data.assets.find((a) => a.id === state.exploreAssetId) || data.assets[0];
   $("exp-asset-title").textContent = asset.title;
-  $("exp-asset-source").textContent = asset.source === "fallback_svg" ? "ARCHIVE SVG" : "ESPRESSO SVG";
+  $("exp-asset-source").textContent = asset.source.startsWith("espresso") ? "ESPRESSO SVG" : "CLICKHOUSE SVG (LOCAL)";
   $("exp-quiz-toggle").classList.toggle("active", state.exploreQuizActive);
 
   const hasPhoto = Boolean(asset.png_url);
@@ -1176,12 +1373,10 @@ function renderExploreResults() {
   $("exp-xray-slider").value = String(state.exploreXrayOpacity);
   $("exp-xray-pct-readout").textContent = `${state.exploreXrayOpacity}%`;
 
-  if (asset.multilingual) {
-    $("exp-lang-controls").classList.remove("hidden");
-    $("exp-relabel-select").value = asset.language || data.language || "en";
-  } else {
-    $("exp-lang-controls").classList.add("hidden");
-  }
+  $("exp-lang-controls").classList.add("hidden");
+  const notice = $("explore-notice");
+  notice.textContent = data.notice || "";
+  notice.classList.toggle("hidden", !data.notice);
 
   mountInteractiveSvg({
     mountEl: $("exp-svg-mount"),
@@ -1223,11 +1418,23 @@ function setView(viewName) {
 }
 
 function setPlayMode(mode) {
+  const p = state.activeDossier?.progress;
+  if (
+    mode === "explorer" &&
+    state.view === "cases" &&
+    p &&
+    !p.solved &&
+    !p.failed &&
+    !p.explorer_peeked &&
+    !window.confirm("Explorer mode reveals the answer. This case will stop awarding points (even after a replay). Continue?")
+  ) {
+    return;
+  }
   state.playMode = mode;
   $("btn-mode-mystery").classList.toggle("active", mode === "mystery");
   $("btn-mode-explorer").classList.toggle("active", mode === "explorer");
   if (state.view === "cases") {
-    selectCase(state.activeCaseId, true);
+    reloadActive();
   }
 }
 
@@ -1236,17 +1443,19 @@ function wireEvents() {
   $("nav-explore").addEventListener("click", () => setView("explore"));
   $("btn-mode-mystery").addEventListener("click", () => setPlayMode("mystery"));
   $("btn-mode-explorer").addEventListener("click", () => setPlayMode("explorer"));
-  $("btn-daily-case").addEventListener("click", () => selectCase("case-daily"));
+  $("btn-daily-case").addEventListener("click", () => selectDaily());
+  $("btn-share").addEventListener("click", copyShareText);
 
-  // Reset all progress button (clean judge demo reset)
+  // Reset MY progress: clears only this browser's saved tokens. Nothing on the server changes.
   $("btn-reset-all").addEventListener("click", async () => {
+    if (!window.confirm("Clear all of your saved progress in this browser? Other players are not affected.")) return;
     $("solved-subject").textContent = "";
     $("solved-explanation").textContent = "";
-    const res = await api("/api/progress/reset", { method: "POST", body: "{}" });
-    state.casesSummary = res.cases || state.casesSummary;
+    store.clearAll();
     state.revealedLocal = new Set();
     state.revealedServerTexts = new Map();
-    updateHeaderProgress(res.progress);
+    state.activeDossier = null;
+    updateHeaderProgress();
     renderCaseRail();
     setPlayMode("mystery");
   });
@@ -1272,15 +1481,9 @@ function wireEvents() {
     if (!d.unlocked) {
       // Reveal each server-redacted clue cleanly through the API
       const redactedClues = (asset.clues || []).filter((c) => c.redacted);
-      const endpoint =
-        state.activeCaseId === "case-daily"
-          ? "/api/daily-case/clue"
-          : `/api/cases/${encodeURIComponent(state.activeCaseId)}/clue`;
+      if (redactedClues.length && !window.confirm(`Reveal ${redactedClues.length} labels? Each costs 25–50 pts.`)) return;
       for (const c of redactedClues) {
-        const res = await api(endpoint, {
-          method: "POST",
-          body: JSON.stringify({ asset_id: asset.id, clue_id: c.id, spoiler: c.spoiler }),
-        });
+        const res = await gamePost("clue", { asset_id: asset.id, clue_id: c.id, language: asset.language });
         d.progress = res.progress;
         if (res.clue_text) {
           c.text = res.clue_text;
@@ -1329,14 +1532,8 @@ function wireEvents() {
   $("btn-reset-case").addEventListener("click", async () => {
     $("solved-subject").textContent = "";
     $("solved-explanation").textContent = "";
-    const endpoint =
-      state.activeCaseId === "case-daily"
-        ? "/api/daily-case/reset"
-        : `/api/cases/${encodeURIComponent(state.activeCaseId)}/reset`;
-    const res = await api(endpoint, { method: "POST", body: "{}" });
-    updateHeaderProgress(res.overall_progress);
-    const casesRes = await api("/api/cases");
-    state.casesSummary = casesRes.cases;
+    await gamePost("reset");
+    updateHeaderProgress();
     state.revealedServerTexts = new Map();
     renderCaseRail();
     setPlayMode("mystery");
@@ -1389,32 +1586,6 @@ function wireEvents() {
       state.exploreCrispLabels,
       $("exp-xray-pct-readout")
     );
-  });
-
-  $("exp-relabel-select").addEventListener("change", async (e) => {
-    const lang = e.target.value;
-    const asset = state.exploreData?.assets.find((a) => a.id === "xray");
-    if (!asset) return;
-    $("exp-stage-loading").classList.remove("hidden");
-    try {
-      const res = await api("/api/espresso/relabel", {
-        method: "POST",
-        body: JSON.stringify({ subject: state.exploreData.topic, language: lang, mode: "explorer" }),
-      });
-      Object.assign(asset, {
-        svg: res.svg,
-        png_url: res.png_url || asset.png_url,
-        clues: res.clues,
-        stats: res.stats,
-        language: res.language,
-        source: res.source,
-        title: res.title,
-        tab_label: `X-Ray (${lang.toUpperCase()})`,
-      });
-      renderExploreResults();
-    } finally {
-      $("exp-stage-loading").classList.add("hidden");
-    }
   });
 }
 

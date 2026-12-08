@@ -15,20 +15,20 @@
         <div class="brand-meta">
           <span class="badge badge-ch">CLICKHOUSE · 649.5B ROWS</span>
           <span class="badge badge-es">F13 ESPRESSO · 4 SVG MODES</span>
-          <span class="badge badge-tv">TAVILY LIVE REPORTS</span>
+          <span class="badge badge-tv">TAVILY FIELD REPORTS</span>
         </div>
       </div>
     </div>
 
     <nav class="mode-nav" aria-label="Primary Mode">
-      <button class="nav-pill active" id="nav-cases" data-view="cases">Case Files <span class="count-tag">4 + ★</span></button>
+      <button class="nav-pill active" id="nav-cases" data-view="cases">Case Files <span class="count-tag">4 + Daily</span></button>
       <button class="nav-pill" id="nav-explore" data-view="explore">Free Explore</button>
     </nav>
 
     <div class="masthead-right">
       <div class="play-toggle" role="group" aria-label="Investigation Mode">
         <button class="toggle-btn active" id="btn-mode-mystery" data-play-mode="mystery" title="Playable Mystery Mode with server-side redacted clues & SQL">Mystery</button>
-        <button class="toggle-btn" id="btn-mode-explorer" data-play-mode="explorer" title="Instant unlocked walkthrough for judges">Explorer</button>
+        <button class="toggle-btn" id="btn-mode-explorer" data-play-mode="explorer" title="Reveals the answer instantly; the case then awards no points">Explorer</button>
       </div>
 
       <div class="score-pill" id="score-pill" title="Career Score banked from solved cases, Rank, and Solve Streak">
@@ -39,8 +39,8 @@
         <span class="score-streak">Streak <strong id="hdr-streak">0</strong></span>
       </div>
 
-      <button class="btn-reset-all" id="btn-reset-all" title="Reset all case progress, scores, and unlocks for a clean demo">
-        Reset Progress
+      <button class="btn-reset-all" id="btn-reset-all" title="Clear your saved progress in this browser (other players are unaffected)">
+        Reset My Progress
       </button>
 
       <button class="sql-drawer-btn" id="btn-toggle-sql">
@@ -60,15 +60,15 @@
         </div>
         <div id="case-list" class="case-list"></div>
 
-        <!-- Wildcard Anomaly 5th Slot -->
+        <!-- Daily Case: one case per UTC day, picked deterministically from the pool -->
         <div class="daily-slot-wrap">
-          <button class="case-folder daily-folder" id="btn-daily-case">
+          <button class="case-folder daily-folder hidden" id="btn-daily-case">
             <div class="folder-top">
-              <span class="folder-num">★ WILDCARD</span>
-              <span class="daily-pill" id="wildcard-badge">AUTO-DISCOVERED</span>
+              <span class="folder-num">★ DAILY</span>
+              <span class="daily-pill" id="daily-badge">PLAY TODAY</span>
             </div>
-            <div class="folder-title">★ Wildcard Anomaly</div>
-            <div class="folder-meta">Non-curated spike from 649.5B ClickHouse rows + live Tavily &amp; Espresso</div>
+            <div class="folder-title" id="daily-title">★ Daily Case</div>
+            <div class="folder-meta">Same case for everyone today (UTC) · 3 guesses · shareable result</div>
           </button>
         </div>
 
@@ -207,7 +207,11 @@
             <div class="solved-stamp" id="solved-stamp">CASE CLOSED</div>
             <div class="solved-subject" id="solved-subject"></div>
             <p class="solved-explanation" id="solved-explanation"></p>
-            <button class="btn-outline" id="btn-reset-case">Re-Open Mystery (Replay &amp; Reshuffle)</button>
+            <div id="share-box" class="share-box hidden">
+              <pre class="share-preview" id="share-preview"></pre>
+              <button class="btn-primary" id="btn-share" type="button">Share result</button>
+            </div>
+            <button class="btn-outline" id="btn-reset-case">Replay (practice, reshuffled · no points)</button>
           </div>
         </section>
 
@@ -284,12 +288,13 @@
 
         <div class="pipeline-steps hidden" id="explore-pipeline">
           <div class="pipe-step active" id="pipe-1">1. Scanning 649.5B ClickHouse rows…</div>
-          <div class="pipe-step" id="pipe-2">2. Fetching Tavily field report…</div>
-          <div class="pipe-step" id="pipe-3">3. Generating Espresso Chart + X-Ray SVG…</div>
+          <div class="pipe-step" id="pipe-2">2. Looking up cached Tavily field report…</div>
+          <div class="pipe-step" id="pipe-3">3. Rendering attention curve…</div>
         </div>
       </div>
 
       <div id="explore-error" class="guess-feedback feedback-error hidden"></div>
+      <div id="explore-notice" class="guess-feedback hidden"></div>
 
       <div id="explore-results" class="explore-results hidden">
         <div class="explore-main">
@@ -297,7 +302,7 @@
             <div class="case-banner-top">
               <div>
                 <div class="case-eyebrow">
-                  <span class="stamp-tag">LIVE DOSSIER</span>
+                  <span class="stamp-tag">CLICKHOUSE DOSSIER</span>
                   <span class="mono-muted" id="exp-wiki-badge">wiki.wikistat</span>
                 </div>
                 <h2 class="case-title" id="exp-result-title">Topic</h2>
@@ -355,7 +360,7 @@
           <section class="panel-card">
             <div class="panel-header">
               <h3>TAVILY SPIKE REPORT</h3>
-              <span class="mono-muted">LIVE WEB</span>
+              <span class="mono-muted">WEB CONTEXT</span>
             </div>
             <div id="exp-tavily-body"></div>
           </section>

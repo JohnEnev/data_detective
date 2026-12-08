@@ -795,3 +795,22 @@ text.dd-clue-revealed { animation: cluePop 0.55s ease; }
 .sql-block-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: #94a3b8; margin-bottom: 8px; }
 .mono-accent { color: #38d39f; }
 .sql-code { margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: #f6d58e; white-space: pre-wrap; word-break: break-word; }
+
+/* Daily case share box */
+.share-box {
+  margin: 10px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.share-preview {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--ink-muted, #888);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: all;
+}
