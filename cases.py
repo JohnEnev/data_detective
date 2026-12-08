@@ -6,6 +6,7 @@ import difflib
 import html
 import random
 import re
+import unicodedata
 from typing import Any
 
 from clickhouse_client import compute_spike_metrics
@@ -854,6 +855,40 @@ def get_asset_prompt(
     return asset["prompt"]
 
 
+def normalize_guess(text: str) -> str:
+    """Lowercase, strip accents/punctuation and collapse whitespace for answer matching."""
+    decomposed = unicodedata.normalize("NFKD", text or "")
+    ascii_only = "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+    return " ".join(re.sub(r"[^a-z0-9\s]", " ", ascii_only).split())
+
+
+def _choice_aliases(case: dict[str, Any], choice: dict[str, Any]) -> set[str]:
+    subject = str(choice.get("label", "")).split(" — ")[0]
+    aliases = {normalize_guess(subject)}
+    aliases.update(normalize_guess(a) for a in choice.get("aliases", []))
+    if choice.get("correct"):
+        aliases.update(normalize_guess(a) for a in case.get("accepted_answers", []))
+    return {a for a in aliases if a}
+
+
+FUZZY_THRESHOLD = 0.82
+MAX_GUESS_LEN = 80
+
+
+def match_guess_to_choices(case: dict[str, Any], guess_text: str) -> set[int]:
+    """Indexes of raw choices whose aliases the guess matches exactly or by close fuzzy ratio."""
+    cleaned = normalize_guess(guess_text)
+    hits: set[int] = set()
+    if not cleaned:
+        return hits
+    for idx, choice in enumerate(case.get("choices") or case.get("raw_choices") or []):
+        for alias in _choice_aliases(case, choice):
+            if cleaned == alias or difflib.SequenceMatcher(None, cleaned, alias).ratio() >= FUZZY_THRESHOLD:
+                hits.add(idx)
+                break
+    return hits
+
+
 def evaluate_guess(
     case: dict[str, Any],
     guess_text: str = "",
@@ -862,17 +897,28 @@ def evaluate_guess(
     correct_choice_id: str | None = None,
     public_choices: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Evaluate a player's multiple-choice (opaque choice-1..choice-4 or A..D) OR free-text fuzzy guess."""
+    """
+    Evaluate a multiple-choice pick (opaque choice-N or letter A-D) or a typed guess.
+
+    Typed guesses must name exactly one suspect: they are normalized and compared against
+    each choice's subject (plus the case's accepted aliases for the correct one) by exact
+    match or a high fuzzy ratio. A guess that matches several choices, or is too long, is
+    rejected without counting as an attempt ("counted": False), so typing every candidate
+    at once never wins.
+    """
     if choice_id:
-        submitted = choice_id.strip().lower()
+        submitted = str(choice_id).strip().lower()
         target_id = (correct_choice_id or "choice-1").lower()
-        # Also accept display letter ('a', 'b', 'c', 'd') mapped through public_choices
         if public_choices and len(submitted) == 1 and submitted in ("a", "b", "c", "d"):
-            matched = next((c["id"].lower() for c in public_choices if c["letter"].lower() == submitted), submitted)
-            submitted = matched
+            submitted = next((c["id"].lower() for c in public_choices if c["letter"].lower() == submitted), submitted)
+        valid_ids = {c["id"].lower() for c in public_choices} if public_choices else None
+        if valid_ids is not None and submitted not in valid_ids:
+            return {"correct": False, "counted": False, "method": "choice", "confidence": 0.0,
+                    "feedback": "Unknown choice."}
         correct = submitted == target_id
         return {
             "correct": correct,
+            "counted": True,
             "method": "choice",
             "confidence": 1.0 if correct else 0.0,
             "feedback": (
@@ -882,43 +928,29 @@ def evaluate_guess(
             ),
         }
 
-    cleaned = re.sub(r"[^a-z0-9\s]", " ", (guess_text or "").lower())
-    cleaned = " ".join(cleaned.split())
+    cleaned = normalize_guess(guess_text)
     if not cleaned:
-        return {
-            "correct": False,
-            "method": "text",
-            "confidence": 0.0,
-            "feedback": "Enter a suspect name or select one of the four hypotheses.",
-        }
+        return {"correct": False, "counted": False, "method": "text", "confidence": 0.0,
+                "feedback": "Enter a suspect name or select one of the four hypotheses."}
+    if len(cleaned) > MAX_GUESS_LEN:
+        return {"correct": False, "counted": False, "method": "rejected", "confidence": 0.0,
+                "feedback": "Keep it short: name a single suspect."}
 
-    best_ratio = 0.0
-    for target in case["accepted_answers"]:
-        t_clean = " ".join(re.sub(r"[^a-z0-9\s]", " ", target.lower()).split())
-        if cleaned == t_clean or (len(cleaned) >= 4 and (cleaned in t_clean or t_clean in cleaned)):
-            return {
-                "correct": True,
-                "method": "text",
-                "confidence": 1.0,
-                "feedback": f"Spot-on deduction! Confirmed subject: {case['answer_label']}.",
-            }
-        ratio = difflib.SequenceMatcher(None, cleaned, t_clean).ratio()
-        if ratio > best_ratio:
-            best_ratio = ratio
-
-    if best_ratio >= 0.72:
-        return {
-            "correct": True,
-            "method": "fuzzy",
-            "confidence": round(best_ratio, 2),
-            "feedback": f"Close enough for the dossier! Confirmed subject: {case['answer_label']}.",
-        }
-
+    raw_choices = case.get("choices") or case.get("raw_choices") or []
+    hits = match_guess_to_choices(case, guess_text)
+    if len(hits) > 1:
+        return {"correct": False, "counted": False, "method": "ambiguous", "confidence": 0.0,
+                "feedback": "That matches more than one suspect. Name exactly one."}
+    correct_idx = next((i for i, c in enumerate(raw_choices) if c.get("correct")), -1)
+    if hits == {correct_idx}:
+        return {"correct": True, "counted": True, "method": "text", "confidence": 1.0,
+                "feedback": f"Spot-on deduction! Confirmed subject: {case['answer_label']}."}
     return {
         "correct": False,
+        "counted": True,
         "method": "text",
-        "confidence": round(best_ratio, 2),
-        "feedback": "Cold lead — try unlocking the Language Mix (-60 pts) or Geo Map (-100 pts) to narrow the suspects.",
+        "confidence": 0.0,
+        "feedback": "Cold lead — try unlocking another evidence plate to narrow the suspects.",
     }
 
 
