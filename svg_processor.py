@@ -12,7 +12,57 @@ XLINK_NS = "http://www.w3.org/1999/xlink"
 ET.register_namespace("", SVG_NS)
 ET.register_namespace("xlink", XLINK_NS)
 
-DISALLOWED_TAGS = {"script", "iframe", "object", "embed", "foreignobject", "audio", "video"}
+# Allowlist sanitizer: anything not listed here is dropped (never "blocklist and hope").
+ALLOWED_TAGS = {
+    "svg", "g", "defs", "symbol", "use", "title", "desc",
+    "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
+    "text", "tspan",
+    "lineargradient", "radialgradient", "stop", "clippath", "mask", "pattern", "marker",
+    "filter", "fegaussianblur", "feoffset", "feblend", "fecolormatrix", "fecomposite",
+    "feflood", "femerge", "femergenode", "fedropshadow",
+}
+# Containers we unwrap (keep children, drop the element itself), e.g. <a href=...>.
+UNWRAP_TAGS = {"a", "switch"}
+ALLOWED_ATTRS = {
+    "id", "class", "style", "transform", "viewbox", "preserveaspectratio", "width", "height",
+    "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx", "ry", "dx", "dy", "d", "points",
+    "fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity",
+    "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "stroke-dashoffset", "stroke-miterlimit",
+    "opacity", "clip-path", "clip-rule", "clippathunits", "mask", "filter", "paint-order",
+    "font-family", "font-size", "font-weight", "font-style", "letter-spacing", "text-anchor",
+    "dominant-baseline", "alignment-baseline", "baseline-shift", "text-decoration", "writing-mode",
+    "visibility", "display", "color", "vector-effect", "shape-rendering", "text-rendering",
+    "offset", "stop-color", "stop-opacity", "gradientunits", "gradienttransform", "spreadmethod",
+    "fx", "fy", "patternunits", "patterncontentunits", "patterntransform", "markerwidth",
+    "markerheight", "markerunits", "refx", "refy", "orient", "marker-start", "marker-mid",
+    "marker-end", "stddeviation", "in", "in2", "result", "mode", "operator", "values", "type",
+    "flood-color", "flood-opacity", "k1", "k2", "k3", "k4", "filterunits", "primitiveunits",
+    "href", "role", "aria-label", "aria-labelledby", "aria-hidden", "version", "space", "lang",
+}
+_CTRL_WS_RE = re.compile(r"[\x00-\x20\x7f-\x9f\u200b-\u200f\u2028\u2029\ufeff]+")
+_URL_REF_RE = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.IGNORECASE)
+
+
+def _squash(value: str) -> str:
+    """Remove whitespace/control chars and lowercase so 'java\tscript:' == 'javascript:'."""
+    return _CTRL_WS_RE.sub("", value or "").lower()
+
+
+def _safe_href(value: str) -> bool:
+    # Only internal fragment references (e.g. <use href="#part-1">) are allowed.
+    return _squash(value).startswith("#")
+
+
+def _safe_css(value: str) -> bool:
+    squashed = _squash(value)
+    if any(bad in squashed for bad in ("javascript:", "vbscript:", "expression(", "@import", "behavior:", "-moz-binding")):
+        return False
+    for _q, target in _URL_REF_RE.findall(value or ""):
+        if not _squash(target).startswith("#"):
+            return False
+    return True
+
+
 METADATA_TAGS = {"title", "desc"}
 WHITE_FILLS = {
     "#fff",
@@ -68,31 +118,45 @@ def should_redact_in_mystery(clue_kind: str, is_spoiler: bool, asset_kind: str) 
     return False
 
 
-def _sanitize_element(parent: ET.Element, *, strip_metadata: bool = False) -> None:
-    to_remove = []
-    for child in list(parent):
-        tag_lower = _strip_ns(child.tag).lower()
-        if tag_lower in DISALLOWED_TAGS or (strip_metadata and tag_lower in METADATA_TAGS):
-            to_remove.append(child)
+def _sanitize_attrs(elem: ET.Element) -> None:
+    for attr_name in list(elem.attrib.keys()):
+        local = _strip_ns(attr_name).lower()
+        value = elem.attrib.get(attr_name) or ""
+        if local.startswith("data-"):
+            # data-* never executes, but still refuse anything URL-ish with a script scheme
+            if "javascript:" in _squash(value):
+                del elem.attrib[attr_name]
             continue
+        if local not in ALLOWED_ATTRS:
+            del elem.attrib[attr_name]
+            continue
+        if local == "href" and not _safe_href(value):
+            del elem.attrib[attr_name]
+            continue
+        if not _safe_css(value):
+            del elem.attrib[attr_name]
 
-        for attr_name in list(child.attrib.keys()):
-            attr_local = _strip_ns(attr_name).lower()
-            attr_val = (child.attrib.get(attr_name) or "").strip()
-            if attr_local.startswith("on"):
-                del child.attrib[attr_name]
-                continue
-            if attr_local in ("href", "src") and attr_val.lower().startswith(("javascript:", "data:text/html")):
-                del child.attrib[attr_name]
-                continue
-            if attr_local == "style" and ("javascript:" in attr_val.lower() or "expression(" in attr_val.lower()):
-                del child.attrib[attr_name]
-                continue
 
+def _sanitize_element(parent: ET.Element, *, strip_metadata: bool = False) -> None:
+    idx = 0
+    while idx < len(parent):
+        child = parent[idx]
+        if not isinstance(child.tag, str):  # comments / processing instructions
+            parent.remove(child)
+            continue
+        tag_lower = _strip_ns(child.tag).lower()
+        if tag_lower in UNWRAP_TAGS:
+            grandchildren = list(child)
+            parent.remove(child)
+            for offset, gc in enumerate(grandchildren):
+                parent.insert(idx + offset, gc)
+            continue  # re-examine the hoisted children at the same index
+        if tag_lower not in ALLOWED_TAGS or (strip_metadata and tag_lower in METADATA_TAGS):
+            parent.remove(child)
+            continue
+        _sanitize_attrs(child)
         _sanitize_element(child, strip_metadata=strip_metadata)
-
-    for child in to_remove:
-        parent.remove(child)
+        idx += 1
 
 
 def _extract_svg_fragment(raw: str) -> str:
@@ -192,9 +256,9 @@ def process_svg(
             },
         }
 
-    for attr_name in list(root.attrib.keys()):
-        if _strip_ns(attr_name).lower().startswith("on"):
-            del root.attrib[attr_name]
+    if _strip_ns(root.tag).lower() != "svg":
+        root = ET.Element(f"{{{SVG_NS}}}svg")
+    _sanitize_attrs(root)
     _sanitize_element(root, strip_metadata=strip_metadata)
 
     view_box = root.attrib.get("viewBox")
