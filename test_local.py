@@ -365,6 +365,7 @@ class TestHttpGameFlow(_HttpHarness):
         self.assertIn("text/html", hdrs["content-type"])
         self.assertIn("script-src 'self'", hdrs["content-security-policy"])
         self.assertEqual(hdrs["x-content-type-options"], "nosniff")
+        self.assertIn(b'property="og:image"', html_bytes)
         self.assertEqual(self._raw("/static/app.js")[0], 200)
         self.assertEqual(self._raw("/static/../server.py")[0], 403)
 
