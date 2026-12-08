@@ -2,8 +2,8 @@
 """
 Prewarm ClickHouse snapshots (true server-side timing + fast 3-day peak language windows),
 Tavily field reports (HTML-sanitized), F13 Espresso visuals (Charts strictly grounded in
-live ClickHouse numbers, Maps, Timelines, X-Ray Diagrams, and Multilingual Drawings),
-AND the ★ Wildcard Anomaly live case (--include-wildcard, default ON!).
+live ClickHouse numbers, Maps, Timelines, X-Ray Diagrams, and Multilingual Drawings).
+Requires ESPRESSO_API_KEY / TAVILY_API_KEY for the paid steps (use --skip-espresso / --skip-tavily).
 
 Politely paces Espresso requests at 1.5s/req to respect the 2 req/s limit.
 """
@@ -22,13 +22,12 @@ ASSETS_DIR = BASE_DIR / "assets"
 from cases import CASES, get_asset_prompt
 from clickhouse_client import ClickHouseClient
 from espresso_client import EspressoClient
-from server import AppState
 from svg_processor import process_svg
 from tavily_client import TavilyClient
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Prewarm Data Detective caches (ClickHouse, Tavily, Espresso, Wildcard).")
+    parser = argparse.ArgumentParser(description="Prewarm Data Detective caches (ClickHouse, Tavily, Espresso).")
     parser.add_argument("--case", help="Only prewarm a single case id (e.g. case-001)")
     parser.add_argument("--skip-clickhouse", action="store_true", help="Skip live ClickHouse queries")
     parser.add_argument("--skip-tavily", action="store_true", help="Skip live Tavily field reports")
@@ -37,19 +36,6 @@ def main() -> int:
     parser.add_argument("--languages", default="en,de,ja", help="Comma-separated languages for multilingual drawings")
     parser.add_argument("--delay", type=float, default=1.5, help="Seconds to pause between live Espresso calls")
     parser.add_argument("--force", action="store_true", help="Bypass existing cache entries")
-    parser.add_argument(
-        "--include-wildcard",
-        dest="include_wildcard",
-        action="store_true",
-        default=True,
-        help="Prewarm the ★ Wildcard Anomaly live ClickHouse + Tavily + Espresso assets (default: ON)",
-    )
-    parser.add_argument(
-        "--skip-wildcard",
-        dest="include_wildcard",
-        action="store_false",
-        help="Skip prewarming the ★ Wildcard Anomaly",
-    )
     args = parser.parse_args()
 
     ch = ClickHouseClient(DB_PATH, base_dir=BASE_DIR)
@@ -59,8 +45,8 @@ def main() -> int:
     langs = [x.strip() for x in args.languages.split(",") if x.strip()]
     only_assets = {x.strip() for x in args.only_assets.split(",") if x.strip()} if args.only_assets else None
     selected = [c for c in CASES if not args.case or c["id"] == args.case]
-    if args.case and args.case != "case-daily" and not selected:
-        print(f"No case matched {args.case!r}. Valid IDs: {[c['id'] for c in CASES]} + case-daily", file=sys.stderr)
+    if args.case and not selected:
+        print(f"No case matched {args.case!r}. Valid IDs: {[c['id'] for c in CASES]}", file=sys.stderr)
         return 1
 
     espresso_calls = 0
@@ -175,28 +161,6 @@ def main() -> int:
                     except Exception as exc:
                         espresso_calls += 1
                         print(f"    FAILED {slug}: {exc}", file=sys.stderr)
-
-    # Prewarm ★ Wildcard Anomaly (default ON unless --skip-wildcard or a specific other --case was requested)
-    if args.include_wildcard and (not args.case or args.case == "case-daily"):
-        print("\n=== ★ Wildcard Anomaly (case-daily) ===")
-        if espresso_calls > 0:
-            time.sleep(args.delay)
-        try:
-            app_state = AppState(db_path=DB_PATH, assets_dir=ASSETS_DIR)
-            dossier = app_state.build_daily_case(
-                mode="explorer",
-                allow_live=not args.skip_clickhouse,
-                force_refresh=args.force,
-                record_peek=False,
-            )
-            m = dossier["clickhouse"]["metrics"]
-            print(
-                f"  [Wildcard] discovered '{dossier['case']['answer_label']}' "
-                f"(peak={m['peak_day']}, {m['peak_views']:,} views, +{m['spike_pct']}%) | "
-                f"assets={[a['source'] for a in dossier['assets']]}"
-            )
-        except Exception as exc:
-            print(f"  [Wildcard] error: {exc}", file=sys.stderr)
 
     print("\nPrewarm complete!")
     print("  ClickHouse:", ch.get_cache_stats())

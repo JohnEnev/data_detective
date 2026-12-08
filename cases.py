@@ -85,22 +85,6 @@ MULTILINGUAL_FALLBACK_LABELS: dict[str, dict[str, list[str]]] = {
         "tr": ["Kuadriga Arabası", "Zafer Tanrıçası", "Dor Sütunları", "Çatı Kabartması", "Merkez Geçit", "Kumtaşı Alınlık"],
         "uk": ["Квадрига", "Богиня Перемоги", "Доричні колони", "Рельєф аттика", "Центральний прохід", "Фронтон із пісковику"],
     },
-    "an espresso machine": {
-        "en": ["Portafilter Handle", "Group Head", "Steam Wand", "Pressure Gauge", "Cup Warmer Tray", "Drip Tray"],
-        "de": ["Siebträgergriff", "Brühgruppe", "Dampflanze", "Manometer", "Tassenwärmer", "Abtropfschale"],
-        "fr": ["Porte-filtre", "Groupe d'extraction", "Buse vapeur", "Manomètre", "Chauffe-tasses", "Bac d'égouttage"],
-        "es": ["Portafiltro", "Grupo de erogación", "Lanza de vapor", "Manómetro", "Calientatazas", "Bandeja de goteo"],
-        "it": ["Portafiltro", "Gruppo erogatore", "Lancia vapore", "Manometro", "Scaldatazze", "Vaschetta raccogligocce"],
-        "ja": ["ポルタフィルター", "グループヘッド", "スチームワンド", "圧力計", "カップウォーマー", "ドリップトレイ"],
-        "ko": ["포터필터", "그룹 헤드", "스팀 완드", "압력계", "컵 워머", "드립 트레이"],
-        "zh-Hans": ["冲煮手柄", "冲煮头", "蒸汽棒", "压力表", "温杯区", "接水盘"],
-        "ar": ["مقبض البورتافلتر", "رأس الاستخلاص", "عصا البخار", "مقياس الضغط", "سخان الأكواب", "صينية التنقيط"],
-        "hi": ["पोर्टाफ़िल्टर", "ग्रुप हेड", "स्टीम वैंड", "प्रेशर गेज", "कप वार्मर", "ड्रिप ट्रे"],
-        "pt-BR": ["Porta-filtro", "Grupo de Extração", "Bico de Vapor", "Manômetro", "Aquecedor de Xícaras", "Bandeja Coletora"],
-        "pl": ["Kolba ekspresu", "Grupa zaparzająca", "Dysza pary", "Manometr", "Podgrzewacz filiżanek", "Tacka ociekowa"],
-        "tr": ["Portafiltre", "Grup Başlığı", "Buhar Çubuğu", "Basınç Göstergesi", "Fincan Isıtıcı", "Damlama Tepsisi"],
-        "uk": ["Портафільтр", "Варильна група", "Парова трубка", "Манометр", "Підігрів чашок", "Піддон для крапель"],
-    },
 }
 
 
@@ -328,7 +312,7 @@ CASES: list[dict[str, Any]] = [
         ],
         "choices": [
             {"key": "eclipse2024", "label": "Total Solar Eclipse of April 8, 2024 — Continental path of totality", "correct": True},
-            {"key": "aurora2024", "label": "May 2024 G5 Geomagnetic Storm — Mid-latitude Aurora Borealis", "correct": False},
+            {"key": "ponsbrooks", "label": "Comet 12P/Pons–Brooks — 'Devil comet' spring perihelion", "correct": False},
             {"key": "perseids", "label": "Perseid Meteor Shower — Peak zenithal meteor outburst", "correct": False},
             {"key": "annular2023", "label": "October 2023 Annular Solar Eclipse — Ring of Fire transit", "correct": False},
         ],
@@ -484,16 +468,17 @@ CASES: list[dict[str, Any]] = [
         "id": "case-003",
         "number": "003",
         "title": "Operation Stone Arch",
-        "codename": "CASE FILE // CIVIC-2024-07",
+        "codename": "CASE FILE // CIVIC-2024-06",
         "difficulty": "Special Investigator",
         "category": "Architecture & Global Events",
         "location_hint": "European Capital · Historic Monument",
-        "era_hint": "June – July 2024",
+        "era_hint": "June 2024",
         "briefing": (
-            "Across June and July 2024, global television broadcasts repeatedly framed a storied European "
-            "stone monument turned into the centerpiece of a massive international summer event. Check the "
-            "free Attention Curve, unlock the Language Mix to spot which European audience spiked hardest, "
-            "then inspect the City Map and 55-language X-Ray drawing."
+            "On a Sunday evening in mid-June 2024, English Wikipedia traffic for a storied European stone monument "
+            "jumped more than tenfold in a few hours, while the article in the monument's home-country language "
+            "barely moved. The hourly bursts line up with the evening kick-offs of a major summer football tournament. "
+            "Check the free Attention Curve, unlock the Language Mix to see which audiences spiked, then inspect the "
+            "City Map and 55-language X-Ray drawing."
         ),
         "wiki_path": "Brandenburg_Gate",
         "fallback_wiki_paths": [],
@@ -506,7 +491,7 @@ CASES: list[dict[str, Any]] = [
         ],
         "window_start": "2024-06-10",
         "window_end": "2024-07-20",
-        "spike_date": "2024-07-14",
+        "spike_date": "2024-06-16",
         "answer_label": "Brandenburg Gate",
         "accepted_answers": [
             "brandenburg gate",
@@ -515,60 +500,75 @@ CASES: list[dict[str, Any]] = [
             "berlin brandenburg gate",
         ],
         "choices": [
-            {"key": "brandenburg", "label": "Brandenburg Gate — Euro 2024 Fan Zone & Final broadcast", "correct": True},
-            {"key": "triomphe", "label": "Arc de Triomphe — Paris 2024 Olympic Games ceremonies", "correct": False},
-            {"key": "colosseum", "label": "Colosseum — Rome heritage illumination & summer surge", "correct": False},
-            {"key": "towerbridge", "label": "Tower Bridge — London civic river pageant & celebration", "correct": False},
+            {"key": "brandenburg", "label": "Brandenburg Gate — Backdrop of UK TV studios on England's opening night", "correct": True},
+            {"key": "triomphe", "label": "Arc de Triomphe — Olympic torch relay route unveiled", "correct": False},
+            {"key": "colosseum", "label": "Colosseum — Summer night-opening tourism surge", "correct": False},
+            {"key": "towerbridge", "label": "Tower Bridge — Thames river pageant & celebration", "correct": False},
         ],
         "redact_keywords": [
             "Brandenburg", "Brandenburger", "Quadriga", "Berlin", "Gate",
-            "Euro 2024", "Alexanderplatz", "Tempelhofer", "Tiergarten",
+            "Euro 2024", "Alexanderplatz", "Tempelhofer", "Tiergarten", "Pariser Platz",
         ],
-        "tavily_query": "Brandenburg Gate Euro 2024 Berlin fan zone July 14 2024 final giant goal",
+        "tavily_query": "BBC ITV Euro 2024 studio Brandenburg Gate Pariser Platz England Serbia June 16 2024",
         "explanation": (
-            "During UEFA Euro 2024 (June 14 – July 14, 2024), Berlin transformed Straße des 17. Juni in front of "
-            "the Brandenburg Gate into a giant turf-covered Fan Zone crowned by a 63-meter football goal frame, "
-            "peaking as Spain defeated England in the Berlin Final on July 14."
+            "UEFA Euro 2024 opened in Germany on June 14. The BBC, ITV and Spain's RTVE built their presentation "
+            "studios on Pariser Platz facing the Brandenburg Gate, so the monument framed every UK broadcast. On "
+            "Sunday June 16, England's opening match against Serbia (21:00 CEST, live on BBC One) drove English "
+            "Wikipedia to 21,614 views of the article, up from roughly 1,600 a day in early June, in hourly bursts "
+            "that track the evening's match broadcasts. German Wikipedia's Brandenburger Tor article stayed flat; "
+            "Spanish Wikipedia saw the second-largest bump."
         ),
         "fallback_daily_series": [
-            {"day": "2024-06-10", "views": 4120},
-            {"day": "2024-06-12", "views": 5490},
-            {"day": "2024-06-14", "views": 9840},
-            {"day": "2024-06-16", "views": 8420},
-            {"day": "2024-06-19", "views": 7650},
-            {"day": "2024-06-22", "views": 6910},
-            {"day": "2024-06-25", "views": 7120},
-            {"day": "2024-06-29", "views": 8940},
-            {"day": "2024-07-02", "views": 7820},
-            {"day": "2024-07-05", "views": 9310},
-            {"day": "2024-07-09", "views": 10420},
-            {"day": "2024-07-12", "views": 11980},
-            {"day": "2024-07-13", "views": 14620},
-            {"day": "2024-07-14", "views": 21840},
-            {"day": "2024-07-15", "views": 16210},
-            {"day": "2024-07-16", "views": 9420},
-            {"day": "2024-07-18", "views": 6120},
-            {"day": "2024-07-19", "views": 5240},
+            {"day": "2024-06-10", "views": 1812},
+            {"day": "2024-06-11", "views": 1657},
+            {"day": "2024-06-12", "views": 1717},
+            {"day": "2024-06-13", "views": 1724},
+            {"day": "2024-06-14", "views": 4089},
+            {"day": "2024-06-15", "views": 5646},
+            {"day": "2024-06-16", "views": 21614},
+            {"day": "2024-06-17", "views": 6562},
+            {"day": "2024-06-18", "views": 6877},
+            {"day": "2024-06-19", "views": 6769},
+            {"day": "2024-06-20", "views": 7422},
+            {"day": "2024-06-21", "views": 5069},
+            {"day": "2024-06-22", "views": 5455},
+            {"day": "2024-06-23", "views": 4927},
+            {"day": "2024-06-24", "views": 3376},
+            {"day": "2024-06-25", "views": 2796},
+            {"day": "2024-06-26", "views": 2536},
+            {"day": "2024-06-27", "views": 1536},
+            {"day": "2024-06-29", "views": 4021},
+            {"day": "2024-07-02", "views": 2195},
+            {"day": "2024-07-06", "views": 6401},
+            {"day": "2024-07-10", "views": 2326},
+            {"day": "2024-07-14", "views": 4549},
+            {"day": "2024-07-19", "views": 1396},
         ],
         "fallback_lang_breakdown": [
-            {"project": "en", "views": 52670},
-            {"project": "de", "views": 41450},
-            {"project": "es", "views": 18210},
-            {"project": "fr", "views": 9920},
-            {"project": "it", "views": 6840},
-            {"project": "ja", "views": 4190},
+            {"project": "en", "views": 33840},
+            {"project": "es", "views": 4675},
+            {"project": "de", "views": 2784},
+            {"project": "fr", "views": 577},
+            {"project": "ja", "views": 348},
+            {"project": "sv", "views": 222},
         ],
         "fallback_tavily": {
             "answer": (
-                "For UEFA Euro 2024, Berlin installed the world's largest football goal frame in front of the "
-                "Brandenburg Gate and rolled out 24,000 square meters of green turf along Straße des 17. Juni, "
-                "drawing hundreds of thousands of fans through the July 14 final."
+                "For UEFA Euro 2024 the BBC broadcast from a base on Pariser Platz in central Berlin, with two "
+                "mixed-reality studio areas installed opposite the Brandenburg Gate; ITV and Spain's RTVE also built "
+                "studios with views of the gate. England opened their tournament against Serbia on 16 June 2024 in "
+                "Gelsenkirchen, shown live on BBC One. (Archived dossier summary: no live Tavily call was made.)"
             ),
             "results": [
                 {
-                    "title": "Berlin transforms Brandenburg Gate into giant Euro 2024 Fan Zone",
-                    "url": "https://www.dw.com/en/euro-2024-berlin-fan-zone-brandenburg-gate/a-69348210",
-                    "content": "A monumental goal frame and public viewing lawn turned Berlin's iconic gate into the visual symbol of Euro 2024.",
+                    "title": "Live from the Brandenburg Gate: ROE delivers open-air studio for BBC Euro 24 coverage",
+                    "url": "https://tvbeurope.com/live-production/live-from-the-brandenburg-gate-roe-delivers-open-air-studio-for-bbc-euro-24-coverage",
+                    "content": "BBC Sport's Euro 2024 presentation came from an open-air studio facing the Brandenburg Gate.",
+                },
+                {
+                    "title": "Euro 2024: How BMS built RTVE, ITV and BBC's Brandenburg Gate studios",
+                    "url": "https://www.svgeurope.org/blog/tag/bms/",
+                    "content": "Three broadcasters' Euro 2024 studios were built around Pariser Platz with the gate as backdrop.",
                 },
                 {
                     "title": "Brandenburg Gate — Wikipedia",
@@ -585,7 +585,7 @@ CASES: list[dict[str, Any]] = [
                 "chart_mode": "line",
                 "unlock_cost": 0,
                 "title": "en.wikipedia Daily Views — Case 003 (Summer 2024)",
-                "solved_title": "en.wikipedia Daily Views — Brandenburg Gate (Euro 2024)",
+                "solved_title": "en.wikipedia Daily Views — Brandenburg Gate (Summer 2024)",
                 "slug": "case003_chart_v2",
                 "photo": False,
                 "labels": False,
@@ -644,80 +644,104 @@ CASES: list[dict[str, Any]] = [
     {
         "id": "case-004",
         "number": "004",
-        "title": "Operation Bitter Alkaloid",
-        "codename": "CASE FILE // CHEM-2023-10",
+        "title": "Operation Midnight Curtain",
+        "codename": "CASE FILE // SKY-2024-05",
         "difficulty": "Master Sleuth",
-        "category": "Biochemistry & Everyday Science",
-        "location_hint": "Global · Daily Consumption",
-        "era_hint": "Full Year 2023",
+        "category": "Natural Phenomena",
+        "location_hint": "Both Hemispheres · After Dark",
+        "era_hint": "May 2024",
         "briefing": (
-            "Unlike sudden news spikes, this everyday bioactive compound sustains massive daily readership across "
-            "English, German, Spanish, French, and Japanese Wikipedias — peaking around October 1. Inspect the "
-            "Attention Curve, then unlock the Language Mix, 55-language Apparatus X-Ray, and Molecular Structure plate."
+            "Overnight on 10–11 May 2024, people across Europe, North America and beyond stepped outside after dark, "
+            "and then looked something up. English Wikipedia traffic to one long-established science article jumped "
+            "roughly a hundredfold in a single day. Start with the free Attention Curve, then unlock the Language Mix, "
+            "Event Timeline or X-Ray plate to work out what they saw."
         ),
-        "wiki_path": "Caffeine",
+        "wiki_path": "Aurora",
         "fallback_wiki_paths": [],
-        "lang_paths": ["Caffeine", "Koffein", "Cafeína", "Caféine", "カフェイン", "Caffeina"],
-        "window_start": "2023-01-01",
-        "window_end": "2023-12-31",
-        "spike_date": "2023-10-01",
-        "answer_label": "Caffeine",
-        "accepted_answers": ["caffeine", "koffein", "cafeina", "cafeine", "coffee", "espresso", "c8h10n4o2"],
+        "lang_paths": [
+            "Aurora",
+            "Polarlicht",
+            "Aurore_polaire",
+            "Aurora_polar",
+            "Aurora_polare",
+            "オーロラ",
+            "Zorza_polarna",
+            "Noorderlicht",
+        ],
+        "window_start": "2024-04-29",
+        "window_end": "2024-05-24",
+        "spike_date": "2024-05-11",
+        "answer_label": "Aurora (Northern & Southern Lights)",
+        "accepted_answers": [
+            "aurora",
+            "auroras",
+            "aurora borealis",
+            "aurora australis",
+            "northern lights",
+            "southern lights",
+            "the northern lights",
+            "polar lights",
+            "polarlicht",
+        ],
         "choices": [
-            {"key": "caffeine", "label": "Caffeine — Central-nervous-system methylxanthine stimulant", "correct": True},
-            {"key": "theobromine", "label": "Theobromine — Bitter cacao alkaloid & vasodilator", "correct": False},
-            {"key": "capsaicin", "label": "Capsaicin — Chili pepper TRPV1 heat receptor agonist", "correct": False},
-            {"key": "melatonin", "label": "Melatonin — Pineal circadian rhythm sleep hormone", "correct": False},
+            {"key": "aurora", "label": "Aurora — Extreme geomagnetic storm paints mid-latitude skies", "correct": True},
+            {"key": "supermoon", "label": "Supermoon — Closest full Moon of the year rises", "correct": False},
+            {"key": "comet", "label": "Comet Tsuchinshan–ATLAS — Naked-eye comet visit", "correct": False},
+            {"key": "noctilucent", "label": "Noctilucent cloud — Rare glowing night clouds", "correct": False},
         ],
         "redact_keywords": [
-            "Caffeine", "Koffein", "Cafeína", "Caféine", "Espresso",
-            "C8H10N4O2", "Coffee", "Portafilter", "Steam",
+            "Aurora", "Borealis", "Australis", "Northern Lights", "Southern Lights",
+            "Polarlicht", "geomagnetic", "solar storm", "Gannon", "AR3664",
         ],
-        "tavily_query": "Caffeine chemistry espresso extraction International Coffee Day October 1",
+        "tavily_query": "Aurora Borealis 2024-05-11 news why trending Wikipedia spike",
         "explanation": (
-            "Caffeine (C₈H₁₀N₄O₂) is the world's most widely consumed psychoactive alkaloid — and the fitting star "
-            "of an F13 Espresso hackathon! ClickHouse's 649.5B-row wikistat confirms sustained global readership across "
-            "English, German, Spanish, French, and Japanese Wikipedias, with peaks around International Coffee Day (Oct 1)."
+            "On 10 May 2024 a series of coronal mass ejections from sunspot region AR3664 reached Earth and drove the "
+            "first G5 ('extreme') geomagnetic storm since 2003, later nicknamed the Gannon storm. Auroras were "
+            "photographed as far south as Mexico, northern India and southern Europe, and English Wikipedia's Aurora "
+            "article jumped from about 3,200 daily views to 347,633 on 11 May."
         ),
         "fallback_daily_series": [
-            {"day": "2023-01-15", "views": 6420},
-            {"day": "2023-02-15", "views": 6890},
-            {"day": "2023-03-15", "views": 7120},
-            {"day": "2023-04-15", "views": 6980},
-            {"day": "2023-05-15", "views": 7340},
-            {"day": "2023-06-15", "views": 7090},
-            {"day": "2023-07-15", "views": 6810},
-            {"day": "2023-08-15", "views": 7250},
-            {"day": "2023-09-15", "views": 7940},
-            {"day": "2023-10-01", "views": 11840},
-            {"day": "2023-10-15", "views": 7820},
-            {"day": "2023-11-15", "views": 7490},
-            {"day": "2023-12-15", "views": 7110},
+            {"day": "2024-04-29", "views": 3122},
+            {"day": "2024-05-01", "views": 3250},
+            {"day": "2024-05-03", "views": 3112},
+            {"day": "2024-05-05", "views": 3455},
+            {"day": "2024-05-07", "views": 3221},
+            {"day": "2024-05-08", "views": 2882},
+            {"day": "2024-05-09", "views": 3279},
+            {"day": "2024-05-10", "views": 31470},
+            {"day": "2024-05-11", "views": 347633},
+            {"day": "2024-05-12", "views": 174417},
+            {"day": "2024-05-13", "views": 63455},
+            {"day": "2024-05-14", "views": 27391},
+            {"day": "2024-05-15", "views": 16951},
+            {"day": "2024-05-17", "views": 11152},
+            {"day": "2024-05-19", "views": 7855},
+            {"day": "2024-05-21", "views": 5384},
+            {"day": "2024-05-23", "views": 4288},
         ],
         "fallback_lang_breakdown": [
-            {"project": "en", "views": 27420},
-            {"project": "de", "views": 7920},
-            {"project": "es", "views": 6410},
-            {"project": "fr", "views": 4890},
-            {"project": "ja", "views": 4120},
-            {"project": "it", "views": 2980},
+            {"project": "en", "views": 553610},
+            {"project": "de", "views": 106263},
+            {"project": "es", "views": 93977},
+            {"project": "fr", "views": 72130},
+            {"project": "pl", "views": 37426},
+            {"project": "it", "views": 27109},
         ],
         "fallback_tavily": {
             "answer": (
-                "Caffeine (1,3,7-trimethylxanthine, C8H10N4O2) blocks adenosine receptors in the brain, promoting "
-                "alertness. Under 9 bars of pressure in an espresso machine, hot water extracts aromatic oils and "
-                "caffeine in roughly 25 to 30 seconds."
+                "The strongest geomagnetic storm in more than 20 years struck Earth on 10–11 May 2024, producing "
+                "auroras visible far outside the usual polar regions."
             ),
             "results": [
                 {
-                    "title": "Caffeine — Wikipedia",
-                    "url": "https://en.wikipedia.org/wiki/Caffeine",
-                    "content": "Caffeine is a central nervous system stimulant of the methylxanthine class.",
+                    "title": "May 2024 solar storms — Wikipedia",
+                    "url": "https://en.wikipedia.org/wiki/May_2024_solar_storms",
+                    "content": "A G5 'extreme' geomagnetic storm began on 10 May 2024, associated with active region 13664.",
                 },
                 {
-                    "title": "The Science of Espresso Extraction",
-                    "url": "https://www.compoundchem.com/2014/01/30/why-is-coffee-bitter-the-chemistry-of-coffee/",
-                    "content": "Temperature, grind size, and 9-bar pressure govern how caffeine and chlorogenic acids dissolve into crema.",
+                    "title": "NASA SVS | What Happened During the Biggest Geomagnetic Storm in Over 20 Years",
+                    "url": "https://svs.gsfc.nasa.gov/14835",
+                    "content": "Aurora photographed over Idaho on 11 May 2024 during the storm.",
                 },
             ],
         },
@@ -728,9 +752,9 @@ CASES: list[dict[str, Any]] = [
                 "kind": "chart",
                 "chart_mode": "line",
                 "unlock_cost": 0,
-                "title": "en.wikipedia Daily Views — Case 004 (2023)",
-                "solved_title": "en.wikipedia Daily Views — Caffeine (2023)",
-                "slug": "case004_daily_v2",
+                "title": "en.wikipedia Daily Views — Case 004 (May 2024)",
+                "solved_title": "en.wikipedia Daily Views — Aurora (May 2024)",
+                "slug": "case004_chart",
                 "photo": False,
                 "labels": False,
                 "multilingual": False,
@@ -738,51 +762,49 @@ CASES: list[dict[str, Any]] = [
             {
                 "id": "lang_mix",
                 "tab_label": "Language Mix",
-                "kind": "chart",
+                "kind": "lang_chart",
                 "chart_mode": "bar",
                 "unlock_cost": 60,
                 "title": "3-Day Peak Window Views Across 8 Wikipedia Editions",
-                "solved_title": "3-Day Peak Window Views by Language — Caffeine",
-                "slug": "case004_chart_v2",
+                "solved_title": "3-Day Peak Window Views by Language — Aurora",
+                "slug": "case004_lang_mix",
                 "photo": False,
                 "labels": False,
                 "multilingual": False,
             },
             {
+                "id": "timeline",
+                "tab_label": "Event Timeline",
+                "kind": "timeline",
+                "unlock_cost": 100,
+                "title": "Chronological Dispatch — May 2024 Sequence",
+                "solved_title": "Timeline of the May 2024 Geomagnetic Storm",
+                "slug": "case004_timeline",
+                "photo": False,
+                "labels": False,
+                "multilingual": False,
+                "timeline_events": [
+                    ("May 8", "Sunspot region AR3664 fires the first X-class flares"),
+                    ("May 10, 17:00 UTC", "Coronal mass ejections reach Earth"),
+                    ("May 10, evening", "G5 'extreme' geomagnetic storm declared"),
+                    ("May 10–11, night", "Aurora seen across Europe & North America"),
+                    ("May 11", "Wikipedia views peak at 347,633"),
+                ],
+            },
+            {
                 "id": "xray",
-                "tab_label": "55-Lang X-Ray",
+                "tab_label": "X-Ray Visual",
                 "kind": "drawing",
                 "unlock_cost": 125,
-                "title": "Multilingual X-Ray Drawing — Extraction Apparatus",
-                "solved_title": "Multilingual X-Ray Drawing — An Espresso Machine",
-                "prompt": "an espresso machine",
+                "title": "X-Ray Drawing — Night-Sky Phenomenon",
+                "solved_title": "X-Ray Drawing — Aurora Borealis",
+                "prompt": "Aurora Borealis",
                 "slug": "case004_xray",
                 "photo": True,
                 "labels": True,
                 "language": "en",
-                "multilingual": True,
-                "fallback_parts": MULTILINGUAL_FALLBACK_LABELS["an espresso machine"]["en"],
-            },
-            {
-                "id": "diagram",
-                "tab_label": "Molecule X-Ray",
-                "kind": "diagram",
-                "unlock_cost": 125,
-                "title": "Textbook X-Ray Diagram — Molecular Structure",
-                "solved_title": "Textbook X-Ray Diagram — Caffeine Molecule Structure",
-                "prompt": "the structure of a caffeine molecule",
-                "slug": "case004_diagram",
-                "photo": True,
-                "labels": False,
                 "multilingual": False,
-                "fallback_parts": [
-                    "Methyl Group (CH3)",
-                    "Purine Ring Core",
-                    "Carbonyl Oxygen (=O)",
-                    "Nitrogen Atom (N)",
-                    "Imidazole Ring",
-                    "Formula: C8H10N4O2",
-                ],
+                "fallback_parts": ["Aurora curtain", "Green oxygen emission", "Red upper fringe", "Horizon", "Star field"],
             },
         ],
     },

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="dvf9f1ec-t dvf9f1ec-d" font-family="Saans, 'Helvetica Neue', Helvetica, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
-<title id="dvf9f1ec-t">en.wikipedia Daily Views — Wildcard Anomaly (2024-05)</title>
-<desc id="dvf9f1ec-d">Line chart: en.wikipedia Daily Views — Wildcard Anomaly (2024-05). 13 categories, 04-29 to 05-23. Highest 05-11 at 347,633; lowest 05-08 at 2,882. Daily views rose from 3,122 in 04-29 to 4,288 in 05-23. Note on 05-11: 2024-05-11: 347,633 views.</desc>
+<title id="dvf9f1ec-t">en.wikipedia Daily Views — Case 004 (May 2024)</title>
+<desc id="dvf9f1ec-d">Line chart: en.wikipedia Daily Views — Case 004 (May 2024). 13 categories, 04-29 to 05-23. Highest 05-11 at 347,633; lowest 05-08 at 2,882. Daily views rose from 3,122 in 04-29 to 4,288 in 05-23. Note on 05-11: 2024-05-11: 347,633 views.</desc>
 <rect width="640" height="400" fill="#ffffff" data-role="background"/>
 <!--Title--><g data-part="title" data-role="title"><title>Title</title>
-<text x="320" y="31.4" font-size="15" font-weight="500" fill="#000000" text-anchor="middle" data-role="title">en.wikipedia Daily Views — Wildcard Anomaly (2024-05)</text>
+<text x="320" y="31.4" font-size="15" font-weight="500" fill="#000000" text-anchor="middle" data-role="title">en.wikipedia Daily Views — Case 004 (May 2024)</text>
 </g>
 <!--Subtitle--><g data-part="subtitle" data-role="caption"><title>Subtitle</title>
 <text x="320" y="47.36" font-size="11" fill="#5c5c5c" text-anchor="middle" data-role="caption">Daily view count, 2024-04-29 to 2024-05-23</text>
